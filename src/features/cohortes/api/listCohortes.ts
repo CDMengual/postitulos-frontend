@@ -17,7 +17,7 @@ export interface ListCohortesFilters {
 export async function listCohortes(filters?: ListCohortesFilters): Promise<Cohorte[]> {
   const params: Record<string, string> = {};
 
-  if (filters?.estado && filters.estado !== "DEFAULT" && filters.estado !== "ALL") {
+  if (filters?.estado && filters.estado !== "DEFAULT") {
     params.estado = filters.estado;
   }
 

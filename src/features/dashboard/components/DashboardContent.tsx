@@ -36,9 +36,18 @@ export default function DashboardContent({
 
       <DashboardSectionCard
         title="Desgranamiento por postitulo"
-        subtitle="Selecciona un ano y, si quieres, un postitulo para ver su evolucion mensual."
+        subtitle={
+          activeTab === "current"
+            ? `Evolucion mensual de ${currentYear}.`
+            : selectedHistoricalYear === "all"
+              ? "Evolucion mensual del historico completo."
+              : `Evolucion mensual de ${selectedHistoricalYear}.`
+        }
       >
-        <DashboardDesgranamientoSection currentYear={currentYear} />
+        <DashboardDesgranamientoSection
+          key={activeTab === "current" ? currentYear : selectedHistoricalYear}
+          year={activeTab === "current" ? currentYear : selectedHistoricalYear}
+        />
       </DashboardSectionCard>
 
       <DashboardSectionCard title="Detalle por postitulo">

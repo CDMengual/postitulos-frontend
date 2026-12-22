@@ -17,11 +17,12 @@ import { updateCohorteEstado } from "@/features/cohortes/api";
 
 interface Props {
   data: Cohorte[];
+  loading: boolean;
   onEdit: (cohorte: Cohorte) => void;
   onDelete: (cohorte: Cohorte) => void;
 }
 
-export default function CohortesTable({ data, onEdit, onDelete }: Props) {
+export default function CohortesTable({ data, loading, onEdit, onDelete }: Props) {
   const [rows, setRows] = useState<Cohorte[]>(data || []);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedRow, setSelectedRow] = useState<Cohorte | null>(null);
@@ -143,6 +144,7 @@ export default function CohortesTable({ data, onEdit, onDelete }: Props) {
   return (
     <Box sx={{ width: "100%", minHeight: 600 }}>
       <DataGrid
+        loading={loading}
         rows={rows}
         columns={columns}
         getRowId={(row) => row.id}

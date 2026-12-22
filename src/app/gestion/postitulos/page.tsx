@@ -14,6 +14,7 @@ import {
   CardContent,
   CardHeader,
   IconButton,
+  LinearProgress,
   Menu,
   MenuItem,
   Stack,
@@ -24,6 +25,8 @@ import { Postitulo, PostituloFormDialog, usePostitulos } from "@/features/postit
 import { useUserContext } from "@/shared/components/providers/UserProvider";
 import ConfirmDeleteDialog from "@/shared/components/ui/ConfirmDeleteDialog";
 import Pill from "@/shared/components/ui/Pill";
+import { PostituloDocumentLink } from "@/features/postitulos/components/PostituloDocuments";
+import ContentLoading from "@/shared/components/ui/ContentLoading";
 import { appToast } from "@/shared/lib/toast";
 
 export default function PostitulosPage() {
@@ -34,7 +37,7 @@ export default function PostitulosPage() {
   const [openForm, setOpenForm] = useState(false);
   const [openConfirm, setOpenConfirm] = useState(false);
   const [selectedPostitulo, setSelectedPostitulo] = useState<Postitulo | null>(null);
-  const { postitulos, refresh, removePostitulo } = usePostitulos();
+  const { postitulos, loading, refresh, removePostitulo } = usePostitulos();
   const openMenu = Boolean(anchorEl);
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, postitulo: Postitulo) => {
@@ -94,6 +97,9 @@ export default function PostitulosPage() {
         )}
       </Stack>
 
+      {loading && postitulos.length > 0 && <LinearProgress aria-label="Actualizando postitulos" />}
+      {loading && postitulos.length === 0 && <ContentLoading variant="cards" />}
+      {!loading && postitulos.length === 0 && <Typography>No hay postitulos cargados.</Typography>}
       <Stack spacing={3}>
         {postitulos.map((postitulo) => (
           <Card key={postitulo.id} variant="hoverable">
@@ -118,7 +124,13 @@ export default function PostitulosPage() {
                   </Stack>
                 </Stack>
               }
-              subheader={postitulo.resolucion || "Sin resolucion"}
+              subheader={
+                <PostituloDocumentLink
+                  url={postitulo.resolucion}
+                  identifier={postitulo.resolucionNumero}
+                  fallback="Ver resolución"
+                />
+              }
               action={
                 <IconButton onClick={(event) => handleMenuOpen(event, postitulo)}>
                   <MoreVertIcon />
@@ -135,7 +147,12 @@ export default function PostitulosPage() {
         ))}
       </Stack>
 
-      <Menu anchorEl={anchorEl} open={openMenu} onClose={handleMenuClose} PaperProps={{ sx: { width: 180 } }}>
+      <Menu
+        anchorEl={anchorEl}
+        open={openMenu}
+        onClose={handleMenuClose}
+        PaperProps={{ sx: { width: 180 } }}
+      >
         <MenuItem onClick={handleView}>
           <VisibilityIcon fontSize="small" sx={{ mr: 1 }} />
           Ver detalle

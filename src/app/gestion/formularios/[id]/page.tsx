@@ -1,5 +1,6 @@
 "use client";
 
+import ContentLoading from "@/shared/components/ui/ContentLoading";
 import { useParams } from "next/navigation";
 import { Box, Container, Stack, Typography } from "@mui/material";
 import { FormularioInfoCard, FormularioPreview, useFormularioDetail } from "@/features/formularios";
@@ -7,8 +8,9 @@ import { FormularioInfoCard, FormularioPreview, useFormularioDetail } from "@/fe
 export default function FormularioDetailPage() {
   const params = useParams();
   const id = typeof params.id === "string" ? params.id : undefined;
-  const { formulario } = useFormularioDetail(id);
+  const { formulario, loading } = useFormularioDetail(id);
 
+  if (loading && !formulario) return <ContentLoading />;
   if (!formulario) return null;
 
   return (

@@ -1,12 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import {
-  DataGrid,
-  GridColDef,
-  GridPaginationModel,
-  GridRenderCellParams,
-} from "@mui/x-data-grid";
+import { DataGrid, GridColDef, GridPaginationModel, GridRenderCellParams } from "@mui/x-data-grid";
 import {
   Box,
   IconButton,
@@ -98,8 +93,7 @@ export default function InscripcionesTable({
             ? [{ id: row.institutoId, nombre: row.instituto.nombre }]
             : [];
         const options = [...currentInstituto, ...allowedInstitutos].filter(
-          (instituto, index, list) =>
-            list.findIndex((item) => item.id === instituto.id) === index
+          (instituto, index, list) => list.findIndex((item) => item.id === instituto.id) === index
         );
         const value = row.institutoId ? String(row.institutoId) : "";
 
@@ -219,7 +213,13 @@ export default function InscripcionesTable({
       width: 68,
       renderCell: ({ row }: GridRenderCellParams<InscripcionListadoItem>) => (
         <Tooltip title="Ver detalle">
-          <IconButton size="small" onClick={() => router.push(`/gestion/inscripciones/${row.id}`)}>
+          <IconButton
+            size="small"
+            onClick={() => {
+              const ids = rows.map((item) => item.id).join(",");
+              router.push(`/gestion/inscripciones/${row.id}?grupo=${ids}`);
+            }}
+          >
             <VisibilityIcon fontSize="small" />
           </IconButton>
         </Tooltip>

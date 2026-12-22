@@ -1,5 +1,7 @@
 "use client";
 
+import ContentLoading from "@/shared/components/ui/ContentLoading";
+
 import { useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -8,7 +10,6 @@ import {
   AccordionSummary,
   Box,
   Button,
-  CircularProgress,
   Stack,
   Typography,
 } from "@mui/material";
@@ -63,11 +64,7 @@ export default function CohorteDetailPage() {
   ];
 
   if (loading && !cohorte) {
-    return (
-      <Stack minHeight="50vh" alignItems="center" justifyContent="center">
-        <CircularProgress />
-      </Stack>
-    );
+    return <ContentLoading />;
   }
 
   if (!cohorte) return null;
@@ -90,7 +87,11 @@ export default function CohorteDetailPage() {
           </Typography>
           <Stack direction="row" spacing={1.5} alignItems="center">
             <Pill label={estadoMeta.label} color={estadoMeta.color} variant="filled" />
-            <Button variant="outlined" size="small" onClick={() => router.push(`/gestion/inscripciones?cohorteId=${cohorte.id}`)}>
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={() => router.push(`/gestion/inscripciones?cohorteId=${cohorte.id}`)}
+            >
               Ver inscripciones
             </Button>
           </Stack>
@@ -199,13 +200,17 @@ export default function CohorteDetailPage() {
                   <Typography variant="body2" color="text.secondary">
                     Inicio inscripcion
                   </Typography>
-                  <Typography fontWeight={500}>{formatDate(cohorte.fechaInicioInscripcion)}</Typography>
+                  <Typography fontWeight={500}>
+                    {formatDate(cohorte.fechaInicioInscripcion)}
+                  </Typography>
                 </Box>
                 <Box flex={1}>
                   <Typography variant="body2" color="text.secondary">
                     Fin inscripcion
                   </Typography>
-                  <Typography fontWeight={500}>{formatDate(cohorte.fechaFinInscripcion)}</Typography>
+                  <Typography fontWeight={500}>
+                    {formatDate(cohorte.fechaFinInscripcion)}
+                  </Typography>
                 </Box>
               </Stack>
             </AccordionDetails>

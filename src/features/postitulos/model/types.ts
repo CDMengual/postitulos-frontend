@@ -19,6 +19,10 @@ export interface Postitulo {
   descripcion?: string | null;
   autores?: string | null;
   coordinadores?: string | null;
+  resolucionNumero?: string | null;
+  resolucionPuntajeNumero?: string | null;
+  dictamenNumero?: string | null;
+  programa?: string | null;
   resolucion?: string | null;
   planEstudios?: string | null;
   resolucionPuntaje?: string | null;

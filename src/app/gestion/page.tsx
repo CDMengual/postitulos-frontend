@@ -1,17 +1,10 @@
 "use client";
 
+import ContentLoading from "@/shared/components/ui/ContentLoading";
+
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CircularProgress,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Alert, Box, Button, Card, CardContent, Stack, Typography } from "@mui/material";
 import { Refresh } from "@mui/icons-material";
 import {
   DashboardHistoricalFilter,
@@ -19,22 +12,13 @@ import {
   DashboardViewHeader,
   DashboardContent,
   deriveDashboardView,
-  formatDateInput,
   sortDashboardPostitulos,
   DashboardTabValue,
   getSummaryMetrics,
   useDashboard,
 } from "@/features/dashboard";
 import { useUserContext } from "@/shared/components/providers/UserProvider";
-import { DashboardFilters } from "@/features/dashboard";
 import { appToast } from "@/shared/lib/toast";
-
-function createAllTimeFilters(): Required<DashboardFilters> {
-  return {
-    fechaDesde: "1900-01-01",
-    fechaHasta: formatDateInput(new Date()),
-  };
-}
 
 export default function GestionIndex() {
   const router = useRouter();
@@ -54,18 +38,12 @@ export default function GestionIndex() {
     }
 
     loadDashboard();
-  }, [user, userLoading, router]);
+  }, [user, userLoading, router, loadDashboard]);
 
   const currentView = useMemo(() => {
     if (!dashboard) return null;
     return deriveDashboardView(dashboard, activeTab, selectedHistoricalYear);
   }, [activeTab, dashboard, selectedHistoricalYear]);
-
-  useEffect(() => {
-    if (activeTab === "current") {
-      setSelectedHistoricalYear("all");
-    }
-  }, [activeTab]);
 
   const summaryMetrics = useMemo(() => {
     if (!currentView) return [];
@@ -85,12 +63,7 @@ export default function GestionIndex() {
     currentView.porPostitulo.length === 0;
 
   if (userLoading || (loading && !dashboard && !error)) {
-    return (
-      <Stack minHeight="60vh" alignItems="center" justifyContent="center" spacing={2}>
-        <CircularProgress />
-        <Typography color="text.secondary">Cargando dashboard...</Typography>
-      </Stack>
-    );
+    return <ContentLoading variant="dashboard" />;
   }
 
   return (
@@ -139,7 +112,10 @@ export default function GestionIndex() {
         currentYear={currentYear}
         availableYears={currentView?.availableYears ?? []}
         selectedHistoricalYear={currentView?.selectedHistoricalYear ?? "all"}
-        onChangeTab={setActiveTab}
+        onChangeTab={(tab) => {
+          setActiveTab(tab);
+          if (tab === "current") setSelectedHistoricalYear("all");
+        }}
         onChangeHistoricalYear={setSelectedHistoricalYear}
       />
 

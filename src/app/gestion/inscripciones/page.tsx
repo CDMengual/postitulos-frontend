@@ -1,8 +1,11 @@
 "use client";
 
+import ImportInscripcionesDialog from "@/features/inscripciones/components/ImportInscripcionesDialog";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
+  Alert,
+  Skeleton,
   Box,
   Button,
   Dialog,
@@ -31,17 +34,26 @@ import {
   useInscripciones,
 } from "@/features/inscripciones";
 import {
+  getEstadoCohorteMeta,
   getDocumentacionCursanteMeta,
   getEstadoInscripcionPrivadaMeta,
 } from "@/constants/pillColor";
+
+import type { EstadoCohorteFiltro } from "@/features/inscripciones/model/types";
+
+const ESTADOS_COHORTE = ["INSCRIPCION", "ACTIVA", "INACTIVA", "FINALIZADA", "CANCELADA"] as const;
 
 export default function InscripcionesPage() {
   const { user } = useUserContext();
   const searchParams = useSearchParams();
   const initialCohorteId = searchParams.get("cohorteId") ?? "";
+  const [openImport, setOpenImport] = useState(false);
   const [openMassAssignDialog, setOpenMassAssignDialog] = useState(false);
 
   const {
+    error,
+    cohortesError,
+    loadingCohortes,
     rows,
     total,
     page,
@@ -50,6 +62,8 @@ export default function InscripcionesPage() {
     savingRowIds,
     cohortes,
     cohorteId,
+    estadoCohorte,
+    setEstadoCohorte,
     estado,
     documentacion,
     search,
@@ -67,6 +81,7 @@ export default function InscripcionesPage() {
     setDocumentacion,
     setSearch,
     setMassAssignments,
+    refresh,
     handleEstadoChange,
     handleDocumentacionChange,
     handleInstitutoChange,
@@ -98,44 +113,78 @@ export default function InscripcionesPage() {
 
   return (
     <Box p={3}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" mb={3}>
+      <Stack
+        direction={{ xs: "column", md: "row" }}
+        justifyContent="space-between"
+        alignItems={{ xs: "stretch", md: "center" }}
+        spacing={2}
+        mb={3}
+      >
         <Typography variant="h5" fontWeight={600}>
           Inscripciones ({total})
         </Typography>
         {isAdmin && (
-          <Button
-            variant="contained"
-            onClick={handleOpenMassAssignment}
-            disabled={buildingMassAssign}
-          >
-            {buildingMassAssign ? "Generando..." : "Asignar institutos masivamente"}
-          </Button>
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+            <Button variant="contained" onClick={() => setOpenImport(true)}>
+              Importar CSV
+            </Button>
+            <Button
+              variant="contained"
+              onClick={handleOpenMassAssignment}
+              disabled={buildingMassAssign || !cohorteId || cohorteId === "ALL" || loadingCohortes}
+            >
+              {buildingMassAssign ? "Generando..." : "Asignar institutos masivamente"}
+            </Button>
+          </Stack>
         )}
       </Stack>
 
-      <Stack direction={{ xs: "column", md: "row" }} spacing={2} mb={3}>
-        <FormControl size="small" sx={{ minWidth: 240 }}>
-          <InputLabel id="cohorte-filter-label">Cohorte</InputLabel>
+      <Stack direction={{ xs: "column", md: "row" }} spacing={2} mb={3} useFlexGap flexWrap="wrap">
+        <FormControl size="small" sx={{ minWidth: 220 }}>
+          <InputLabel id="estado-cohorte-filter-label">Estado de cohorte</InputLabel>
           <Select
-            labelId="cohorte-filter-label"
-            label="Cohorte"
-            value={cohorteId}
-            onChange={handleFilterChange(setCohorteId)}
+            labelId="estado-cohorte-filter-label"
+            label="Estado de cohorte"
+            value={estadoCohorte}
+            onChange={(event) => setEstadoCohorte(event.target.value as EstadoCohorteFiltro)}
           >
-            <MenuItem value="">Todas</MenuItem>
-            {cohortes.map((item) => (
-              <MenuItem key={item.id} value={String(item.id)}>
-                {item.nombre} ({item.anio})
+            <MenuItem value="">Todos</MenuItem>
+            {ESTADOS_COHORTE.map((item) => (
+              <MenuItem key={item} value={item}>
+                {getEstadoCohorteMeta(item).label}
               </MenuItem>
             ))}
           </Select>
         </FormControl>
+        <FormControl size="small" sx={{ minWidth: 240 }}>
+          <InputLabel id="cohorte-filter-label">Cohorte</InputLabel>
+          {loadingCohortes ? (
+            <Skeleton variant="rounded" height={40} aria-label="Cargando cohortes" />
+          ) : (
+            <Select
+              labelId="cohorte-filter-label"
+              label="Cohorte"
+              value={cohorteId}
+              onChange={handleFilterChange(setCohorteId)}
+            >
+              <MenuItem value="" disabled>
+                Seleccionar cohorte
+              </MenuItem>
+              <MenuItem value="ALL">Todas</MenuItem>
+              {cohortes.map((item) => (
+                <MenuItem key={item.id} value={String(item.id)}>
+                  {item.nombre} ({item.anio})
+                </MenuItem>
+              ))}
+            </Select>
+          )}
+        </FormControl>
 
         <FormControl size="small" sx={{ minWidth: 220 }}>
-          <InputLabel id="estado-filter-label">Estado</InputLabel>
+          <InputLabel id="estado-filter-label">Estado de inscripción</InputLabel>
           <Select
             labelId="estado-filter-label"
-            label="Estado"
+            label="Estado de inscripción"
             value={estado}
             onChange={handleFilterChange(setEstado)}
           >
@@ -178,31 +227,56 @@ export default function InscripcionesPage() {
         />
       </Stack>
 
-      {!cohorteId && (
-        <Box mb={2}>
-          <Typography variant="body2" color="text.secondary">
-            Selecciona una cohorte para ver las inscripciones.
-          </Typography>
-        </Box>
+      {cohortesError && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {cohortesError}
+        </Alert>
+      )}
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
       )}
 
-      <InscripcionesTable
-        rows={rows}
-        allowedInstitutosByCohorte={allowedInstitutosByCohorte}
-        isAdmin={isAdmin}
-        total={total}
-        page={page}
-        pageSize={pageSize}
-        loading={loading}
-        savingRowIds={savingRowIds}
-        onPageChange={(nextPage, nextPageSize) => {
-          setPage(nextPage);
-          setPageSize(nextPageSize);
-        }}
-        onEstadoChange={handleEstadoChange}
-        onDocumentacionChange={handleDocumentacionChange}
-        onInstitutoChange={handleInstitutoChange}
-      />
+      {!cohorteId ? (
+        <Alert severity="info">
+          Selecciona una cohorte o Todas para consultar las inscripciones.
+        </Alert>
+      ) : (
+        <InscripcionesTable
+          rows={rows}
+          allowedInstitutosByCohorte={allowedInstitutosByCohorte}
+          isAdmin={isAdmin}
+          total={total}
+          page={page}
+          pageSize={pageSize}
+          loading={loading}
+          savingRowIds={savingRowIds}
+          onPageChange={(nextPage, nextPageSize) => {
+            setPage(nextPage);
+            setPageSize(nextPageSize);
+          }}
+          onEstadoChange={handleEstadoChange}
+          onDocumentacionChange={handleDocumentacionChange}
+          onInstitutoChange={handleInstitutoChange}
+        />
+      )}
+
+      {openImport && (
+        <ImportInscripcionesDialog
+          initialCohorteId={cohorteId}
+          onClose={() => setOpenImport(false)}
+          onImported={(id) => {
+            setEstadoCohorte("");
+            setCohorteId(String(id));
+            setEstado("");
+            setDocumentacion("");
+            setSearch("");
+            setPage(1);
+            if (cohorteId === String(id)) void refresh();
+          }}
+        />
+      )}
 
       <Dialog
         open={openMassAssignDialog}

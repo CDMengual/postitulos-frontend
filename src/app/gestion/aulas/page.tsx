@@ -136,7 +136,7 @@ export default function AulasPage() {
           </Typography>
         </Stack>
 
-        <AulasTable data={aulas} onDelete={handleDelete} />
+        <AulasTable loading={loading} data={aulas} onDelete={handleDelete} />
 
         <AulaFormDialog
           open={openForm}

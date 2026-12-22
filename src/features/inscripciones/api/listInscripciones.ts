@@ -18,6 +18,7 @@ export async function listInscripciones(
     limit: filters.limit,
   };
 
+  if (filters.estadoCohorte) params.estadoCohorte = filters.estadoCohorte;
   if (filters.cohorteId) params.cohorteId = filters.cohorteId;
   if (filters.estado) params.estado = filters.estado;
   if (filters.documentacion) params.documentacion = filters.documentacion;

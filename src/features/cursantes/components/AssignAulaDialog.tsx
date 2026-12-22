@@ -12,6 +12,7 @@ import {
   Stack,
   TextField,
 } from "@mui/material";
+import { Skeleton } from "@mui/material";
 import { Aula } from "@/features/aulas/model/types";
 
 interface Props {
@@ -75,29 +76,35 @@ export default function AssignAulaDialog({
       <DialogTitle>Asignar aula</DialogTitle>
       <DialogContent>
         <Stack spacing={2} mt={1}>
-          <Autocomplete
-            options={availableAulas}
-            loading={loadingAulas}
-            value={selectedAula}
-            onChange={(_, value) => setSelectedAula(value)}
-            getOptionLabel={(option) => `${option.codigo} - ${option.cohorte.postitulo.nombre}`}
-            isOptionEqualToValue={(option, value) => option.id === value.id}
-            noOptionsText={loadingAulas ? "Cargando aulas..." : "No hay aulas disponibles para asignar"}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Aula"
-                placeholder="Buscar por codigo o nombre"
-                required
-                helperText={
-                  availableAulas.length === 0
-                    ? "No hay aulas disponibles para asignar"
-                    : "Selecciona el aula a asignar"
-                }
-              />
-            )}
-            disabled={loadingAulas || assigning}
-          />
+          {loadingAulas ? (
+            <Skeleton variant="rounded" height={56} aria-label="Cargando aulas" />
+          ) : (
+            <Autocomplete
+              options={availableAulas}
+              loading={loadingAulas}
+              value={selectedAula}
+              onChange={(_, value) => setSelectedAula(value)}
+              getOptionLabel={(option) => `${option.codigo} - ${option.cohorte.postitulo.nombre}`}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              noOptionsText={
+                loadingAulas ? "Cargando aulas..." : "No hay aulas disponibles para asignar"
+              }
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Aula"
+                  placeholder="Buscar por codigo o nombre"
+                  required
+                  helperText={
+                    availableAulas.length === 0
+                      ? "No hay aulas disponibles para asignar"
+                      : "Selecciona el aula a asignar"
+                  }
+                />
+              )}
+              disabled={assigning}
+            />
+          )}
         </Stack>
       </DialogContent>
       <DialogActions sx={{ my: 2 }}>

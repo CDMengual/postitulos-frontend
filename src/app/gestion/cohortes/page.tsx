@@ -112,7 +112,12 @@ export default function CohortesPage() {
           </Typography>
         </Stack>
 
-        <CohortesTable data={cohortes} onEdit={handleEdit} onDelete={handleDelete} />
+        <CohortesTable
+          loading={loading}
+          data={cohortes}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
+        />
 
         <CohorteFormDialog
           open={openForm}

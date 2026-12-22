@@ -1,12 +1,13 @@
 "use client";
 
+import ContentLoading from "@/shared/components/ui/ContentLoading";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   Box,
   Card,
   CardContent,
-  CircularProgress,
   FormControl,
   Grid,
   InputLabel,
@@ -28,7 +29,13 @@ import {
   PointElement,
   Tooltip,
 } from "chart.js";
-import { CoPresent, PendingActions, PersonRemoveAlt1, TrendingDown, WorkspacePremium } from "@mui/icons-material";
+import {
+  CoPresent,
+  PendingActions,
+  PersonRemoveAlt1,
+  TrendingDown,
+  WorkspacePremium,
+} from "@mui/icons-material";
 import { getDashboardDesgranamiento } from "@/features/dashboard/api";
 import { DashboardDesgranamientoRow } from "@/features/dashboard/model/types";
 
@@ -45,7 +52,7 @@ Chart.register(
 );
 
 interface Props {
-  currentYear: number;
+  year: number | "all";
 }
 
 interface DesgranamientoPostituloOption {
@@ -118,11 +125,7 @@ function SummaryMetricCard({
   );
 }
 
-function PostituloSummaryCard({
-  item,
-}: {
-  item: DashboardDesgranamientoRow;
-}) {
+function PostituloSummaryCard({ item }: { item: DashboardDesgranamientoRow }) {
   return (
     <Card variant="hoverable" sx={{ height: "100%" }}>
       <CardContent sx={{ p: 2.5 }}>
@@ -175,9 +178,9 @@ function PostituloSummaryCard({
   );
 }
 
-export default function DashboardDesgranamientoSection({ currentYear }: Props) {
+export default function DashboardDesgranamientoSection({ year }: Props) {
   const [series, setSeries] = useState<DashboardDesgranamientoRow[]>([]);
-  const [selectedAnio, setSelectedAnio] = useState<number | "">("");
+  const selectedAnio = year === "all" ? "" : year;
   const [selectedPostituloId, setSelectedPostituloId] = useState<number | "">("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -196,10 +199,6 @@ export default function DashboardDesgranamientoSection({ currentYear }: Props) {
         const data = await getDashboardDesgranamiento();
         const safeData = Array.isArray(data) ? data : [];
         setSeries(safeData);
-
-        const anios = [...new Set(safeData.map((item) => item.anio))].sort((a, b) => b - a);
-        const defaultAnio = anios.includes(currentYear) ? currentYear : (anios[0] ?? "");
-        setSelectedAnio(defaultAnio);
       } catch {
         setSeries([]);
         setError("No se pudo cargar el desgranamiento.");
@@ -209,35 +208,34 @@ export default function DashboardDesgranamientoSection({ currentYear }: Props) {
     };
 
     void load();
-  }, [currentYear]);
-
-  const aniosDisponibles = useMemo(
-    () => [...new Set(series.map((item) => item.anio))].sort((a, b) => b - a),
-    [series]
-  );
+  }, []);
 
   const postitulosDisponibles = useMemo(
     () =>
       [
         ...new Map(
-          series.map((item) => [
-            item.postituloId,
-            {
-              id: item.postituloId,
-              nombre: item.postitulo,
-              codigo: item.codigo,
-            },
-          ])
+          series
+            .filter((item) => !selectedAnio || item.anio === selectedAnio)
+            .map((item) => [
+              item.postituloId,
+              {
+                id: item.postituloId,
+                nombre: item.postitulo,
+                codigo: item.codigo,
+              },
+            ])
         ).values(),
       ].sort((a, b) => a.nombre.localeCompare(b.nombre)),
-    [series]
+    [series, selectedAnio]
   );
 
   const filtrados = useMemo(
     () =>
       series.filter((item) => {
         const matchAnio = selectedAnio ? item.anio === selectedAnio : true;
-        const matchPostitulo = selectedPostituloId ? item.postituloId === selectedPostituloId : true;
+        const matchPostitulo = selectedPostituloId
+          ? item.postituloId === selectedPostituloId
+          : true;
         return matchAnio && matchPostitulo;
       }),
     [selectedAnio, selectedPostituloId, series]
@@ -277,7 +275,8 @@ export default function DashboardDesgranamientoSection({ currentYear }: Props) {
                 adeuda: item.adeuda,
                 baja: item.baja,
                 finalizado: item.finalizado,
-                desgranamientoPct: item.totalInicial > 0 ? (item.baja / item.totalInicial) * 100 : 0,
+                desgranamientoPct:
+                  item.totalInicial > 0 ? (item.baja / item.totalInicial) * 100 : 0,
               };
               return acc;
             }
@@ -529,22 +528,6 @@ export default function DashboardDesgranamientoSection({ currentYear }: Props) {
         spacing={2}
         alignItems={{ xs: "stretch", lg: "center" }}
       >
-        <FormControl size="small" sx={{ minWidth: { xs: "100%", md: 180 } }}>
-          <InputLabel id="dashboard-desgranamiento-anio-label">Ano</InputLabel>
-          <Select
-            labelId="dashboard-desgranamiento-anio-label"
-            value={String(selectedAnio)}
-            label="Ano"
-            onChange={(event) => setSelectedAnio(Number(event.target.value))}
-          >
-            {aniosDisponibles.map((anio) => (
-              <MenuItem key={anio} value={String(anio)}>
-                {anio}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-
         <FormControl size="small" sx={{ minWidth: { xs: "100%", md: 280 } }}>
           <InputLabel id="dashboard-desgranamiento-postitulo-label">Postitulo</InputLabel>
           <Select
@@ -565,17 +548,16 @@ export default function DashboardDesgranamientoSection({ currentYear }: Props) {
         </FormControl>
       </Stack>
 
-      {loading ? (
-        <Stack minHeight={220} alignItems="center" justifyContent="center" spacing={2}>
-          <CircularProgress size={28} />
-          <Typography color="text.secondary">Cargando desgranamiento...</Typography>
-        </Stack>
-      ) : null}
+      {loading ? <ContentLoading variant="chart" /> : null}
 
       {!loading && error ? <Alert severity="error">{error}</Alert> : null}
 
       {!loading && !error && !filtrados.length ? (
-        <Alert severity="info">No hay datos de desgranamiento para el filtro seleccionado.</Alert>
+        <Alert severity="info">
+          No hay registros mensuales de desgranamiento para{" "}
+          {year === "all" ? "el período seleccionado" : year}
+          {selectedPostituloId ? " y el postítulo elegido" : ""}.
+        </Alert>
       ) : null}
 
       {!loading && !error && filtrados.length ? (
@@ -676,7 +658,8 @@ export default function DashboardDesgranamientoSection({ currentYear }: Props) {
                           Ranking de desgranamiento
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
-                          Comparacion por postitulo usando el ultimo mes disponible del ano seleccionado.
+                          Comparacion por postitulo usando el ultimo mes disponible del ano
+                          seleccionado.
                         </Typography>
                       </Box>
                       <Box sx={{ height: Math.max(260, rankingPostitulos.length * 56) }}>

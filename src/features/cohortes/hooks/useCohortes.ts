@@ -5,18 +5,19 @@ import { deleteCohorte, listCohortes, ListCohortesFilters } from "@/features/coh
 import { Cohorte } from "@/features/cohortes/model/types";
 
 export function useCohortes(filters?: ListCohortesFilters) {
+  const { estado } = filters ?? {};
   const [cohortes, setCohortes] = useState<Cohorte[]>([]);
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const nextCohortes = await listCohortes(filters);
+      const nextCohortes = await listCohortes({ estado });
       setCohortes(nextCohortes);
     } finally {
       setLoading(false);
     }
-  }, [filters]);
+  }, [estado]);
 
   const removeCohorte = useCallback(
     async (id: number) => {

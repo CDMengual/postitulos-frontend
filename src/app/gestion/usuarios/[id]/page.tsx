@@ -1,17 +1,10 @@
 "use client";
 
+import ContentLoading from "@/shared/components/ui/ContentLoading";
+
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import {
-  Box,
-  Card,
-  CardContent,
-  CardHeader,
-  CircularProgress,
-  Divider,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Box, Card, CardContent, CardHeader, Divider, Stack, Typography } from "@mui/material";
 import BackButton from "@/shared/components/ui/BackButton";
 import Pill from "@/shared/components/ui/Pill";
 import { getRolMeta } from "@/constants/pillColor";
@@ -42,11 +35,7 @@ export default function UserDetailPage() {
   }, [id]);
 
   if (loading) {
-    return (
-      <Stack minHeight="60vh" alignItems="center" justifyContent="center">
-        <CircularProgress />
-      </Stack>
-    );
+    return <ContentLoading />;
   }
 
   if (!user) return null;

@@ -1,17 +1,10 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Box, Button, Card, CardContent, CardHeader, Stack, Typography } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { useUserContext } from "@/shared/components/providers/UserProvider";
+import ContentLoading from "@/shared/components/ui/ContentLoading";
 import BackButton from "@/shared/components/ui/BackButton";
 import Pill from "@/shared/components/ui/Pill";
 import { getEstadoCohorteMeta } from "@/constants/pillColor";
@@ -25,7 +18,7 @@ export default function AulaDetailPage() {
   const [openAdd, setOpenAdd] = useState(false);
   const { aula, loading, refresh } = useAulaDetail(aulaId);
 
-  if (loading && !aula) return null;
+  if (loading && !aula) return <ContentLoading />;
   if (!aula) return null;
 
   const estadoMeta = getEstadoCohorteMeta(aula.cohorte?.estado);
@@ -66,7 +59,9 @@ export default function AulaDetailPage() {
             <Typography>
               <strong>Referente(s):</strong>{" "}
               {aula.referentes?.length
-                ? aula.referentes.map((referente) => `${referente.nombre} ${referente.apellido}`).join(", ")
+                ? aula.referentes
+                    .map((referente) => `${referente.nombre} ${referente.apellido}`)
+                    .join(", ")
                 : "-"}
             </Typography>
           </CardContent>

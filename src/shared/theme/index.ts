@@ -35,6 +35,17 @@ const theme = createTheme({
     button: { textTransform: "none", fontWeight: 500 },
   },
   components: {
+    MuiSkeleton: {
+      defaultProps: { animation: "wave" },
+      styleOverrides: {
+        root: {
+          "@media (prefers-reduced-motion: reduce)": {
+            animation: "none",
+            "&::after": { animation: "none" },
+          },
+        },
+      },
+    },
     // 🔹 Botones
     MuiButton: {
       styleOverrides: {
@@ -156,6 +167,9 @@ const theme = createTheme({
 
     // 🔹 DataGrid
     MuiDataGrid: {
+      defaultProps: {
+        slotProps: { loadingOverlay: { variant: "linear-progress", noRowsVariant: "skeleton" } },
+      },
       styleOverrides: {
         root: {
           borderRadius: 8,

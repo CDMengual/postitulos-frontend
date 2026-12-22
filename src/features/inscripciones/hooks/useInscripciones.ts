@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { listCohortes } from "@/features/cohortes/api";
 import { Cohorte } from "@/features/cohortes/model/types";
 import { listDistritos } from "@/features/formularios/api";
@@ -16,6 +16,7 @@ import {
 import {
   DocumentacionInscripcion,
   EstadoInscripcionPrivada,
+  EstadoCohorteFiltro,
   InscripcionListadoItem,
   InstitutoOption,
   ListInscripcionesFilters,
@@ -26,7 +27,7 @@ import { useDebounce } from "@/shared/hooks/useDebounce";
 import { updateItemInArray } from "@/shared/lib/localUpdate";
 import { appToast } from "@/shared/lib/toast";
 
-type CohorteOption = Pick<Cohorte, "id" | "nombre" | "anio" | "institutos">;
+type CohorteOption = Pick<Cohorte, "id" | "nombre" | "anio" | "institutos" | "estado">;
 
 const resolveRegionIdFromDetalle = (
   datosFormulario: Record<string, unknown> | null,
@@ -144,16 +145,21 @@ interface UseInscripcionesOptions {
 export function useInscripciones({ user, initialCohorteId = "" }: UseInscripcionesOptions) {
   const [rows, setRows] = useState<InscripcionListadoItem[]>([]);
   const [cohortes, setCohortes] = useState<CohorteOption[]>([]);
+  const [loadingCohortes, setLoadingCohortes] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [cohortesError, setCohortesError] = useState<string | null>(null);
+  const requestId = useRef(0);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(initialCohorteId));
   const [savingRowIds, setSavingRowIds] = useState<number[]>([]);
   const [buildingMassAssign, setBuildingMassAssign] = useState(false);
   const [savingMassAssign, setSavingMassAssign] = useState(false);
   const [massAssignments, setMassAssignments] = useState<MassAssignmentDraft[]>([]);
   const [massAssignInstitutos, setMassAssignInstitutos] = useState<InstitutoOption[]>([]);
   const [cohorteId, setCohorteId] = useState(initialCohorteId);
+  const [estadoCohorte, setEstadoCohorteValue] = useState<EstadoCohorteFiltro>("");
   const [estado, setEstado] = useState("");
   const [documentacion, setDocumentacion] = useState("");
   const [search, setSearch] = useState("");
@@ -166,12 +172,13 @@ export function useInscripciones({ user, initialCohorteId = "" }: UseInscripcion
     () => ({
       page,
       limit: pageSize,
-      cohorteId,
+      cohorteId: cohorteId === "ALL" ? "" : cohorteId,
+      estadoCohorte,
       estado,
       documentacion,
       search: debouncedSearch,
     }),
-    [page, pageSize, cohorteId, estado, documentacion, debouncedSearch]
+    [page, pageSize, cohorteId, estadoCohorte, estado, documentacion, debouncedSearch]
   );
 
   const sortedRows = useMemo(() => {
@@ -195,6 +202,26 @@ export function useInscripciones({ user, initialCohorteId = "" }: UseInscripcion
       (cohorte.institutos ?? []).some((instituto) => instituto.id === institutoId)
     );
   }, [cohortes, isReferente, user?.institutoId]);
+
+  const filteredCohortes = useMemo(
+    () => visibleCohortes.filter((cohorte) => !estadoCohorte || cohorte.estado === estadoCohorte),
+    [visibleCohortes, estadoCohorte]
+  );
+
+  const setEstadoCohorte = (value: EstadoCohorteFiltro) => {
+    setEstadoCohorteValue(value);
+    if (
+      value &&
+      cohorteId &&
+      cohorteId !== "ALL" &&
+      !visibleCohortes.some(
+        (cohorte) => String(cohorte.id) === cohorteId && cohorte.estado === value
+      )
+    ) {
+      setCohorteId("");
+    }
+    setPage(1);
+  };
 
   const allowedInstitutosByCohorte = useMemo(() => {
     return visibleCohortes.reduce<Record<number, { id: number; nombre: string }[]>>(
@@ -221,31 +248,38 @@ export function useInscripciones({ user, initialCohorteId = "" }: UseInscripcion
   }, []);
 
   const refresh = useCallback(async () => {
-    if (!listFilters.cohorteId) {
+    const currentRequest = ++requestId.current;
+    if (!cohorteId) {
       setRows([]);
       setTotal(0);
+      setError(null);
       setLoading(false);
       return;
     }
-
     setLoading(true);
+    setError(null);
     try {
       const data = await listInscripciones(listFilters);
+      if (currentRequest !== requestId.current) return;
       setRows(data.inscriptos);
       setTotal(data.total);
     } catch {
-      appToast.error("No se pudieron cargar las inscripciones");
+      if (currentRequest === requestId.current) setError("No se pudieron cargar las inscripciones");
     } finally {
-      setLoading(false);
+      if (currentRequest === requestId.current) setLoading(false);
     }
-  }, [listFilters]);
+  }, [listFilters, cohorteId]);
 
   const refreshCohortes = useCallback(async () => {
+    setLoadingCohortes(true);
+    setCohortesError(null);
     try {
-      const nextCohortes = await listCohortes();
+      const nextCohortes = await listCohortes({ estado: "ALL" });
       setCohortes(nextCohortes);
     } catch {
-      appToast.error("No se pudieron cargar las cohortes");
+      setCohortesError("No se pudieron cargar las cohortes");
+    } finally {
+      setLoadingCohortes(false);
     }
   }, []);
 
@@ -258,13 +292,14 @@ export function useInscripciones({ user, initialCohorteId = "" }: UseInscripcion
   }, [refreshCohortes]);
 
   useEffect(() => {
-    if (!isReferente || !cohorteId) return;
+    if (!isReferente || !cohorteId || cohorteId === "ALL" || loadingCohortes || cohortesError)
+      return;
     const exists = visibleCohortes.some((item) => String(item.id) === cohorteId);
     if (!exists) {
       setCohorteId("");
       setPage(1);
     }
-  }, [isReferente, cohorteId, visibleCohortes]);
+  }, [isReferente, cohorteId, visibleCohortes, loadingCohortes, cohortesError]);
 
   const handleEstadoChange = useCallback(
     async (id: number, newEstado: EstadoInscripcionPrivada) => {
@@ -355,7 +390,7 @@ export function useInscripciones({ user, initialCohorteId = "" }: UseInscripcion
 
   const buildMassAssignmentDraft = useCallback(async () => {
     if (!isAdmin) return false;
-    if (!cohorteId) {
+    if (!cohorteId || cohorteId === "ALL") {
       appToast.error("Selecciona una cohorte para generar la asignacion masiva");
       return false;
     }
@@ -464,13 +499,18 @@ export function useInscripciones({ user, initialCohorteId = "" }: UseInscripcion
   }, [massAssignments]);
 
   return {
+    error,
+    cohortesError,
+    loadingCohortes,
     rows: sortedRows,
     total,
     page,
     pageSize,
     loading,
     savingRowIds,
-    cohortes: visibleCohortes,
+    cohortes: filteredCohortes,
+    estadoCohorte,
+    setEstadoCohorte,
     cohorteId,
     estado,
     documentacion,

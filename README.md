@@ -36,7 +36,7 @@ npm install
 2. Crear archivo `.env` en la raiz:
 
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:4000
+NEXT_PUBLIC_API_URL=http://localhost:4000/api
 ```
 
 3. Levantar entorno de desarrollo:
@@ -55,7 +55,7 @@ http://localhost:3000
 
 | Variable | Requerida | Ejemplo | Descripcion |
 | --- | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | Si | `http://localhost:4000` | Base URL del backend para todas las llamadas Axios. |
+| `NEXT_PUBLIC_API_URL` | Si | `http://localhost:4000/api` | Base URL del backend para todas las llamadas Axios. |
 
 ## Scripts Disponibles
 
@@ -131,3 +131,20 @@ npm run lint
 
 - Mantener componentes pequenos y tipados.
 - Evitar logica de negocio en vistas cuando pueda ir a servicios/utilidades.
+
+
+## Importacion CSV de inscripciones
+
+Desde **Inscripciones > Importar CSV**, un administrador puede seleccionar una cohorte y revisar el archivo antes de confirmar. Se puede descargar una plantilla desde el dialogo. Tambien se admite el CSV de respuestas de Google Forms utilizado como modelo.
+
+- CSV UTF-8, separado por coma o punto y coma; hasta 5 MB y 5000 filas.
+- Columnas obligatorias: DNI, Nombre y Apellido. DNI y celular se conservan como texto.
+- Las filas nuevas se crean como inscripciones y documentacion pendientes, sin instituto ni aula asignados. No se crean cursantes en esta etapa ni se aplica la evaluacion automatica de requisitos del formulario publico.
+- Los DNI repetidos dentro del archivo o ya existentes en la cohorte se omiten. No se actualizan registros existentes. La vista previa muestra errores y advertencias por fila; solo se importan las filas nuevas validas.
+- Se conservan las respuestas originales, la marca temporal original si existe y los metadatos de importacion. La fecha de creacion del registro corresponde a la importacion.
+- Los adjuntos siguen en su alojamiento original. Los botones de documentos abren el enlace HTTP/HTTPS; el acceso depende de sus permisos originales. No se copian archivos a Supabase.
+- Las inscripciones publicas continuan habilitadas con su flujo actual.
+
+Requiere los endpoints del backend actualizados: POST /api/inscripciones/import/preview y POST /api/inscripciones/import (multipart: file, cohorteId; la confirmacion tambien incluye hash). No requiere migracion de base de datos.
+
+Pruebas del backend, sin acceso a la base real: desde postitulos-backend, ejecutar node tests/inscripciones-import.test.cjs.

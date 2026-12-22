@@ -1,17 +1,10 @@
 "use client";
 
+import ContentLoading from "@/shared/components/ui/ContentLoading";
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Card,
-  CardContent,
-  CircularProgress,
-  Container,
-  Divider,
-  Stack,
-  Tab,
-  Tabs,
-} from "@mui/material";
+import { Card, CardContent, Container, Divider, Stack, Tab, Tabs } from "@mui/material";
 import { useUserContext } from "@/shared/components/providers/UserProvider";
 import {
   AssignedAulasTab,
@@ -53,11 +46,7 @@ export default function PerfilPage() {
   }, [router, user, userLoading]);
 
   if (userLoading) {
-    return (
-      <Stack minHeight="60vh" alignItems="center" justifyContent="center">
-        <CircularProgress />
-      </Stack>
-    );
+    return <ContentLoading />;
   }
 
   if (!user) return null;

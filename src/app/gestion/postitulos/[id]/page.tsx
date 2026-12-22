@@ -1,5 +1,7 @@
 "use client";
 
+import ContentLoading from "@/shared/components/ui/ContentLoading";
+
 import { useParams } from "next/navigation";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import {
@@ -7,7 +9,6 @@ import {
   AccordionDetails,
   AccordionSummary,
   Box,
-  CircularProgress,
   Divider,
   Stack,
   Typography,
@@ -15,6 +16,7 @@ import {
 import { getPostituloTypeMeta } from "@/constants/pillColor";
 import { getPostituloColor } from "@/constants/postitulosColors";
 import { usePostituloDetail } from "@/features/postitulos";
+import PostituloDocuments from "@/features/postitulos/components/PostituloDocuments";
 import BackButton from "@/shared/components/ui/BackButton";
 import Pill from "@/shared/components/ui/Pill";
 
@@ -24,11 +26,7 @@ export default function PostituloDetailPage() {
   const { postitulo, loading } = usePostituloDetail(id);
 
   if (loading && !postitulo) {
-    return (
-      <Stack minHeight="50vh" alignItems="center" justifyContent="center">
-        <CircularProgress />
-      </Stack>
-    );
+    return <ContentLoading />;
   }
 
   if (!postitulo) return null;
@@ -41,7 +39,13 @@ export default function PostituloDetailPage() {
     <>
       <BackButton />
       <Box px={3} py={2}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between" mb={4} spacing={10}>
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="space-between"
+          mb={4}
+          spacing={10}
+        >
           <Stack direction="row" alignItems="center">
             <Typography variant="h5" fontWeight={600}>
               {postitulo.nombre}
@@ -68,38 +72,27 @@ export default function PostituloDetailPage() {
               >
                 <Typography>Informacion general</Typography>
                 {postitulo.codigo && (
-                  <Pill label={postitulo.codigo} color={getPostituloColor(postitulo.codigo)} variant="outlined" />
+                  <Pill
+                    label={postitulo.codigo}
+                    color={getPostituloColor(postitulo.codigo)}
+                    variant="outlined"
+                  />
                 )}
               </Box>
             </AccordionSummary>
             <AccordionDetails>
-              <Stack direction={{ xs: "column", sm: "row" }} spacing={2} flexWrap="wrap" mb={3}>
-                <Box flex={1}>
-                  <Typography variant="body2" color="text.secondary">
-                    Resolucion
-                  </Typography>
-                  <Typography fontWeight={500}>{postitulo.resolucion || "-"}</Typography>
-                </Box>
-                <Box flex={1}>
-                  <Typography variant="body2" color="text.secondary">
-                    Resolucion puntaje
-                  </Typography>
-                  <Typography fontWeight={500}>{postitulo.resolucionPuntaje || "-"}</Typography>
-                </Box>
-                <Box flex={1}>
-                  <Typography variant="body2" color="text.secondary">
-                    Dictamen
-                  </Typography>
-                  <Typography fontWeight={500}>{postitulo.dictamen || "-"}</Typography>
-                </Box>
-              </Stack>
+              <Box mb={3}>
+                <PostituloDocuments postitulo={postitulo} />
+              </Box>
 
               <Stack direction={{ xs: "column", sm: "row" }} spacing={3} useFlexGap flexWrap="wrap">
                 <Box flex={1}>
                   <Typography variant="body2" color="text.secondary">
-                    Carga horaria total
+                    Carga horaria
                   </Typography>
-                  <Typography fontWeight={500}>{postitulo.cargaHoraria || "-"}</Typography>
+                  <Typography fontWeight={500}>
+                    {postitulo.cargaHoraria ?? "No disponible"}
+                  </Typography>
                 </Box>
                 <Box flex={1}>
                   <Typography variant="body2" color="text.secondary">

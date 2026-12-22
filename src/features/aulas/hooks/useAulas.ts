@@ -6,6 +6,7 @@ import { Aula } from "@/features/aulas/model/types";
 import { Postitulo } from "@/features/postitulos";
 
 export function useAulas(filters?: ListAulasFilters) {
+  const { estado, postituloId } = filters ?? {};
   const [aulas, setAulas] = useState<Aula[]>([]);
   const [postitulos, setPostitulos] = useState<Postitulo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -13,12 +14,12 @@ export function useAulas(filters?: ListAulasFilters) {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const nextAulas = await listAulas(filters);
+      const nextAulas = await listAulas({ estado, postituloId });
       setAulas(nextAulas);
     } finally {
       setLoading(false);
     }
-  }, [filters]);
+  }, [estado, postituloId]);
 
   const refreshPostitulos = useCallback(async () => {
     const nextPostitulos = await listPostitulos();

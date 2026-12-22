@@ -1,11 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
-import { useParams } from "next/navigation";
+import ContentLoading from "@/shared/components/ui/ContentLoading";
+
+import DocumentoInscripcion from "@/features/inscripciones/components/DocumentoInscripcion";
+import { useMemo, useState } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
   Box,
   Button,
-  CircularProgress,
   FormControl,
   InputLabel,
   MenuItem,
@@ -100,20 +102,29 @@ function RenderFieldValue({ value }: { value: unknown }) {
 export default function InscripcionDetailPage() {
   const params = useParams();
   const id = Number(params?.id);
+  return <Ficha key={id} id={id} />;
+}
+
+function Ficha({ id }: { id: number }) {
+  const router = useRouter();
+  const grupo = useSearchParams().get("grupo") ?? "";
+  const ids = grupo
+    .split(",")
+    .map(Number)
+    .filter((n) => Number.isSafeInteger(n) && n > 0);
+  const position = ids.indexOf(id);
+  const [pending, setPending] = useState(0);
   const {
     inscripcion,
     loading,
     savingEstado,
     savingDocumentacion,
     savingObservaciones,
-    openingDniDoc,
-    openingTituloDoc,
     observacionesDraft,
     datosFormularioEntries,
     setObservacionesDraft,
     changeEstado,
     changeDocumentacion,
-    openDocumento,
     saveObservaciones,
   } = useInscripcionDetail(id);
 
@@ -131,25 +142,42 @@ export default function InscripcionDetailPage() {
     await changeEstado(event.target.value as EstadoInscripcionPrivada);
   };
 
-  const handleDocumentacionChange = async (
-    event: SelectChangeEvent<DocumentacionInscripcion>
-  ) => {
+  const handleDocumentacionChange = async (event: SelectChangeEvent<DocumentacionInscripcion>) => {
     await changeDocumentacion(event.target.value as DocumentacionInscripcion);
   };
 
   if (loading && !inscripcion) {
-    return (
-      <Stack minHeight="50vh" alignItems="center" justifyContent="center">
-        <CircularProgress />
-      </Stack>
-    );
+    return <ContentLoading />;
   }
 
-  if (!inscripcion) return null;
+  if (!inscripcion) return <BackButton backUrl="/gestion/inscripciones" />;
+
+  async function navigate(target: number) {
+    if (await saveObservaciones()) {
+      router.replace(`/gestion/inscripciones/${target}?grupo=${ids.join(",")}`, { scroll: false });
+    }
+  }
+  const busy = !!pending || savingEstado || savingDocumentacion || savingObservaciones;
 
   return (
     <>
       <BackButton backUrl="/gestion/inscripciones" />
+      {position >= 0 && ids.length > 1 && (
+        <Stack direction="row" alignItems="center" justifyContent="center" spacing={1}>
+          <Button disabled={busy || !position} onClick={() => navigate(ids[position - 1])}>
+            Anterior
+          </Button>
+          <Typography variant="body2">
+            {position + 1} de {ids.length}
+          </Typography>
+          <Button
+            disabled={busy || position === ids.length - 1}
+            onClick={() => navigate(ids[position + 1])}
+          >
+            Siguiente
+          </Button>
+        </Stack>
+      )}
       <Box px={3} py={2}>
         <Stack spacing={3}>
           <Paper sx={{ p: 3 }}>
@@ -255,7 +283,25 @@ export default function InscripcionDetailPage() {
 
           <Paper sx={{ p: 3 }}>
             <Typography variant="h6" mb={2}>
-              Observaciones y adjuntos
+              Documentos y observaciones
+            </Typography>
+            <Box
+              sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2 }}
+            >
+              {(["dni", "titulo"] as const).map((tipo) => (
+                <DocumentoInscripcion
+                  key={tipo}
+                  id={id}
+                  tipo={tipo}
+                  path={tipo === "dni" ? inscripcion.dniAdjuntoUrl : inscripcion.tituloAdjuntoUrl}
+                  initial={tipo === "dni" ? inscripcion.revisionDni : inscripcion.revisionTitulo}
+                  onSaving={(saving) => setPending((n) => n + (saving ? 1 : -1))}
+                />
+              ))}
+            </Box>
+            <Typography variant="body2" color="text.secondary" my={2}>
+              La revisión individual se guarda al instante. Actualizá el estado general de
+              documentación por separado.
             </Typography>
             <Stack spacing={1.5}>
               <Typography variant="body2" color="text.secondary">
@@ -281,30 +327,6 @@ export default function InscripcionDetailPage() {
                 >
                   Guardar observaciones
                 </Button>
-              </Stack>
-
-              <Stack direction="row" spacing={2} flexWrap="wrap">
-                {inscripcion.dniAdjuntoUrl && (
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    disabled={openingDniDoc}
-                    onClick={() => void openDocumento("dni")}
-                  >
-                    Ver DNI adjunto
-                  </Button>
-                )}
-
-                {inscripcion.tituloAdjuntoUrl && (
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    disabled={openingTituloDoc}
-                    onClick={() => void openDocumento("titulo")}
-                  >
-                    Ver titulo adjunto
-                  </Button>
-                )}
               </Stack>
             </Stack>
           </Paper>

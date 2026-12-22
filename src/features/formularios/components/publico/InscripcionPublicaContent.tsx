@@ -1,6 +1,7 @@
 "use client";
 
 import { Alert, Box, Container, MenuItem, Paper, Select, Stack, Typography } from "@mui/material";
+import ContentLoading from "@/shared/components/ui/ContentLoading";
 import Formulario from "./Formulario";
 import { useCohortesEnInscripcion } from "@/features/formularios/hooks/useCohortesEnInscripcion";
 import { formatDate } from "@/shared/lib/date";
@@ -12,7 +13,12 @@ export default function InscripcionPublicaContent() {
   return (
     <Container maxWidth="md" sx={{ mb: 6 }}>
       <Stack alignItems="center" spacing={2} mt={6} mb={4}>
-        <Box component="img" src="/assets/logos/banner_pba.svg" alt="Logo PBA" sx={{ height: 100 }} />
+        <Box
+          component="img"
+          src="/assets/logos/banner_pba.svg"
+          alt="Logo PBA"
+          sx={{ height: 100 }}
+        />
       </Stack>
 
       <Paper sx={{ p: 4, borderRadius: 3, boxShadow: 2, mb: 4 }}>
@@ -50,6 +56,8 @@ export default function InscripcionPublicaContent() {
           {error}
         </Alert>
       ) : null}
+
+      {loading && !selectedCohorte && <ContentLoading variant="cards" label="Cargando cohortes" />}
 
       {selectedCohorte ? (
         <Box mt={4}>

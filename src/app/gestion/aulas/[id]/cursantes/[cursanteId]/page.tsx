@@ -1,11 +1,12 @@
 "use client";
 
+import ContentLoading from "@/shared/components/ui/ContentLoading";
+
 import { useMemo } from "react";
 import { useParams } from "next/navigation";
 import {
   Box,
   Button,
-  CircularProgress,
   FormControl,
   InputLabel,
   MenuItem,
@@ -77,11 +78,7 @@ export default function AulaCursanteDetailPage() {
   };
 
   if (loading && !detail) {
-    return (
-      <Stack minHeight="50vh" alignItems="center" justifyContent="center">
-        <CircularProgress />
-      </Stack>
-    );
+    return <ContentLoading />;
   }
 
   if (!detail) return null;
@@ -159,7 +156,10 @@ export default function AulaCursanteDetailPage() {
               <DataItem label="Email" value={cursante.email ?? "-"} />
               <DataItem label="Celular" value={cursante.celular ?? "-"} />
               <DataItem label="Titulo" value={cursante.titulo ?? "-"} />
-              <DataItem label="Region" value={cursante.distrito?.regionId ?? cursante.regionId ?? "-"} />
+              <DataItem
+                label="Region"
+                value={cursante.distrito?.regionId ?? cursante.regionId ?? "-"}
+              />
               <DataItem label="Distrito" value={cursante.distrito?.nombre ?? "-"} />
             </Stack>
           </Paper>

@@ -9,7 +9,6 @@ import {
   Delete as DeleteIcon,
   Visibility as VisibilityIcon,
 } from "@mui/icons-material";
-import { useLoading } from "@/shared/components/providers/LoadingProvider";
 import { Aula } from "@/features/aulas/model/types";
 import { useUserContext } from "@/shared/components/providers/UserProvider";
 import { getEstadoCohorteMeta } from "@/constants/pillColor";
@@ -17,12 +16,12 @@ import Pill from "@/shared/components/ui/Pill";
 
 interface Props {
   data: Aula[];
+  loading: boolean;
   onDelete: (aula: Aula) => void;
 }
 
-export default function AulasTable({ data, onDelete }: Props) {
+export default function AulasTable({ data, loading, onDelete }: Props) {
   const { user } = useUserContext();
-  const { setLoading } = useLoading();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedRow, setSelectedRow] = useState<Aula | null>(null);
   const open = Boolean(anchorEl);
@@ -39,7 +38,6 @@ export default function AulasTable({ data, onDelete }: Props) {
   };
 
   const handleView = () => {
-    setLoading(true);
     if (selectedRow) router.push(`/gestion/aulas/${selectedRow.id}`);
     handleMenuClose();
   };
@@ -108,6 +106,7 @@ export default function AulasTable({ data, onDelete }: Props) {
   return (
     <Box sx={{ width: "100%", overflowX: "auto" }}>
       <DataGrid
+        loading={loading}
         rows={data}
         columns={columns}
         getRowId={(row) => row.id}

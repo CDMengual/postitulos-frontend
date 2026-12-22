@@ -53,8 +53,17 @@ export interface CohortePublica {
   sinCuposDisponibles: boolean;
 
   postitulo: Pick<Postitulo, "id" | "nombre" | "codigo"> & {
+    descripcion?: Postitulo["descripcion"];
+    modalidad?: Postitulo["modalidad"];
+    cargaHoraria?: Postitulo["cargaHoraria"];
     destinatarios: string | null;
     tipos?: Postitulo["tipos"];
+    resolucionNumero?: Postitulo["resolucionNumero"];
+    resolucionPuntajeNumero?: Postitulo["resolucionPuntajeNumero"];
+    dictamenNumero?: Postitulo["dictamenNumero"];
+    programa?: Postitulo["programa"];
+    resolucionPuntaje?: Postitulo["resolucionPuntaje"];
+    dictamen?: Postitulo["dictamen"];
     resolucion?: Postitulo["resolucion"];
     planEstudios?: Postitulo["planEstudios"];
     requisitos?: Postitulo["requisitos"];

@@ -1,15 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Box, Button, Stack, Typography } from "@mui/material";
+import { Box, Button, LinearProgress, Stack, Typography } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import BackButton from "@/shared/components/ui/BackButton";
 import ConfirmDialog from "@/shared/components/ui/ConfirmDeleteDialog";
 import { Formulario, FormulariosCard, useFormularios } from "@/features/formularios";
+import ContentLoading from "@/shared/components/ui/ContentLoading";
 import { appToast } from "@/shared/lib/toast";
 
 export default function FormulariosPage() {
-  const { formularios, removeFormulario } = useFormularios();
+  const { formularios, loading, removeFormulario } = useFormularios();
   const [selected, setSelected] = useState<Formulario | null>(null);
   const [openConfirm, setOpenConfirm] = useState(false);
 
@@ -49,7 +50,16 @@ export default function FormulariosPage() {
           </Button>
         </Stack>
 
-        <FormulariosCard data={formularios} onDelete={handleDelete} />
+        {loading && formularios.length > 0 && (
+          <LinearProgress aria-label="Actualizando formularios" />
+        )}
+        {loading && formularios.length === 0 ? (
+          <ContentLoading variant="cards" />
+        ) : formularios.length === 0 ? (
+          <Typography>No hay formularios cargados.</Typography>
+        ) : (
+          <FormulariosCard data={formularios} onDelete={handleDelete} />
+        )}
 
         <ConfirmDialog
           open={openConfirm}

@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   getInscripcion,
-  getSignedInscripcionDocumentoUrl,
   updateInscripcionDocumentacion,
   updateInscripcionEstado,
   updateInscripcionObservaciones,
@@ -21,8 +20,6 @@ export function useInscripcionDetail(id?: number) {
   const [savingEstado, setSavingEstado] = useState(false);
   const [savingDocumentacion, setSavingDocumentacion] = useState(false);
   const [savingObservaciones, setSavingObservaciones] = useState(false);
-  const [openingDniDoc, setOpeningDniDoc] = useState(false);
-  const [openingTituloDoc, setOpeningTituloDoc] = useState(false);
   const [observacionesDraft, setObservacionesDraft] = useState("");
 
   const refresh = useCallback(async () => {
@@ -94,30 +91,6 @@ export function useInscripcionDetail(id?: number) {
     [inscripcion]
   );
 
-  const openDocumento = useCallback(
-    async (tipo: "dni" | "titulo") => {
-      if (!inscripcion) return;
-
-      const setLoadingState = tipo === "dni" ? setOpeningDniDoc : setOpeningTituloDoc;
-      setLoadingState(true);
-
-      try {
-        const documentData = await getSignedInscripcionDocumentoUrl(inscripcion.id, tipo);
-        if (!documentData.signedUrl) {
-          appToast.error("No se pudo obtener la URL del documento");
-          return;
-        }
-
-        window.open(documentData.signedUrl, "_blank", "noopener,noreferrer");
-      } catch {
-        appToast.error("No se pudo abrir el documento");
-      } finally {
-        setLoadingState(false);
-      }
-    },
-    [inscripcion]
-  );
-
   const saveObservaciones = useCallback(async () => {
     if (!inscripcion) return false;
 
@@ -144,15 +117,12 @@ export function useInscripcionDetail(id?: number) {
     savingEstado,
     savingDocumentacion,
     savingObservaciones,
-    openingDniDoc,
-    openingTituloDoc,
     observacionesDraft,
     datosFormularioEntries,
     setObservacionesDraft,
     refresh,
     changeEstado,
     changeDocumentacion,
-    openDocumento,
     saveObservaciones,
   };
 }

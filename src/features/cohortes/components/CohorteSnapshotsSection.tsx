@@ -1,16 +1,9 @@
 "use client";
 
+import ContentLoading from "@/shared/components/ui/ContentLoading";
+
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  Alert,
-  Box,
-  Card,
-  CardContent,
-  CircularProgress,
-  Grid,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Alert, Box, Card, CardContent, Grid, Stack, Typography } from "@mui/material";
 import {
   ArcElement,
   BarController,
@@ -282,12 +275,7 @@ export default function CohorteSnapshotsSection({ cohorteId }: Props) {
 
   return (
     <Stack spacing={3}>
-      {loading ? (
-        <Stack minHeight={200} alignItems="center" justifyContent="center" spacing={2}>
-          <CircularProgress size={28} />
-          <Typography color="text.secondary">Cargando serie mensual...</Typography>
-        </Stack>
-      ) : null}
+      {loading ? <ContentLoading variant="chart" /> : null}
 
       {!loading && error ? <Alert severity="error">{error}</Alert> : null}
 

@@ -17,6 +17,8 @@ import {
 } from "@mui/material";
 import { savePostitulo, type PostituloFormData } from "@/features/postitulos/api";
 import { Postitulo } from "@/features/postitulos/model/types";
+import { buildPostituloPayload } from "@/features/postitulos/api/savePostitulo";
+import { getHttpDocumentUrl } from "@/features/postitulos/model/documents";
 import { appToast } from "@/shared/lib/toast";
 
 interface Props {
@@ -33,36 +35,43 @@ const initialFormState: PostituloFormData = {
   descripcion: "",
   autores: "",
   coordinadores: "",
+  resolucionNumero: "",
+  resolucionPuntajeNumero: "",
+  dictamenNumero: "",
+  programa: "",
+  planEstudios: "",
   resolucion: "",
   resolucionPuntaje: "",
   dictamen: "",
   modalidad: "",
   cargaHoraria: "",
-  horasSincronicas: "",
-  horasVirtuales: "",
   tipos: [{ tipo: "ESPECIALIZACION", titulo: "" }],
 };
 
 export default function PostituloFormDialog({ open, onClose, onSaved, postitulo }: Props) {
   const [form, setForm] = useState<PostituloFormData>(initialFormState);
+  const [original, setOriginal] = useState<PostituloFormData>(initialFormState);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (postitulo) {
-      setForm({
+      const values: PostituloFormData = {
         nombre: postitulo.nombre || "",
         codigo: postitulo.codigo || "",
         destinatarios: postitulo.destinatarios || "",
         descripcion: postitulo.descripcion || "",
         autores: postitulo.autores || "",
         coordinadores: postitulo.coordinadores || "",
+        resolucionNumero: postitulo.resolucionNumero || "",
+        resolucionPuntajeNumero: postitulo.resolucionPuntajeNumero || "",
+        dictamenNumero: postitulo.dictamenNumero || "",
+        programa: postitulo.programa || postitulo.planEstudios || "",
+        planEstudios: postitulo.planEstudios || "",
         resolucion: postitulo.resolucion || "",
         resolucionPuntaje: postitulo.resolucionPuntaje || "",
         dictamen: postitulo.dictamen || "",
         modalidad: postitulo.modalidad || "",
         cargaHoraria: postitulo.cargaHoraria ?? "",
-        horasSincronicas: postitulo.horasSincronicas ?? "",
-        horasVirtuales: postitulo.horasVirtuales ?? "",
         tipos:
           postitulo.tipos?.length > 0
             ? postitulo.tipos.map((tipo) => ({
@@ -70,7 +79,9 @@ export default function PostituloFormDialog({ open, onClose, onSaved, postitulo 
                 titulo: tipo.titulo,
               }))
             : [{ tipo: "ESPECIALIZACION", titulo: "" }],
-      });
+      };
+      setForm(values);
+      setOriginal(values);
       return;
     }
 
@@ -79,7 +90,12 @@ export default function PostituloFormDialog({ open, onClose, onSaved, postitulo 
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = event.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    const nextValue = name === "cargaHoraria" && value !== "" ? Number(value) : value;
+    setForm((prev) => ({
+      ...prev,
+      [name]: nextValue,
+      ...(name === "programa" ? { planEstudios: "" } : {}),
+    }));
   };
 
   const handleTipoChange = (index: number, field: "tipo" | "titulo", value: string) => {
@@ -113,8 +129,13 @@ export default function PostituloFormDialog({ open, onClose, onSaved, postitulo 
   const handleSubmit = async () => {
     try {
       setLoading(true);
-      await savePostitulo(form, postitulo?.id);
-      appToast.success(postitulo ? "Postitulo actualizado con exito" : "Postitulo creado con exito");
+      await savePostitulo(
+        buildPostituloPayload(form, postitulo ? original : undefined),
+        postitulo?.id
+      );
+      appToast.success(
+        postitulo ? "Postitulo actualizado con exito" : "Postitulo creado con exito"
+      );
       onSaved();
       handleClose();
     } catch {
@@ -130,8 +151,20 @@ export default function PostituloFormDialog({ open, onClose, onSaved, postitulo 
       <DialogContent>
         <Stack spacing={3} mt={1}>
           <Stack direction="row" spacing={2}>
-            <TextField label="Nombre" name="nombre" value={form.nombre} onChange={handleChange} fullWidth />
-            <TextField label="Codigo" name="codigo" value={form.codigo} onChange={handleChange} fullWidth />
+            <TextField
+              label="Nombre"
+              name="nombre"
+              value={form.nombre}
+              onChange={handleChange}
+              fullWidth
+            />
+            <TextField
+              label="Codigo"
+              name="codigo"
+              value={form.codigo}
+              onChange={handleChange}
+              fullWidth
+            />
           </Stack>
 
           <Stack direction="row" spacing={2}>
@@ -142,7 +175,13 @@ export default function PostituloFormDialog({ open, onClose, onSaved, postitulo 
               onChange={handleChange}
               fullWidth
             />
-            <TextField label="Autores" name="autores" value={form.autores} onChange={handleChange} fullWidth />
+            <TextField
+              label="Autores"
+              name="autores"
+              value={form.autores}
+              onChange={handleChange}
+              fullWidth
+            />
           </Stack>
 
           <TextField
@@ -164,44 +203,102 @@ export default function PostituloFormDialog({ open, onClose, onSaved, postitulo 
             minRows={2}
           />
 
-          <Stack direction="row" spacing={2}>
-            <TextField label="Resolucion" name="resolucion" value={form.resolucion} onChange={handleChange} fullWidth />
+          <Typography fontWeight={600}>Documentos</Typography>
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
             <TextField
-              label="Resolucion puntaje"
+              label="Resolución: identificador"
+              name="resolucionNumero"
+              value={form.resolucionNumero}
+              onChange={handleChange}
+              fullWidth
+            />
+            <TextField
+              label="Resolución: URL"
+              name="resolucion"
+              value={form.resolucion}
+              onChange={handleChange}
+              fullWidth
+              error={Boolean(form.resolucion.trim() && !getHttpDocumentUrl(form.resolucion))}
+              helperText={
+                form.resolucion.trim() && !getHttpDocumentUrl(form.resolucion)
+                  ? "Ingresá una URL HTTP o HTTPS válida"
+                  : " "
+              }
+            />
+          </Stack>
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+            <TextField
+              label="Resolución de puntaje: identificador"
+              name="resolucionPuntajeNumero"
+              value={form.resolucionPuntajeNumero}
+              onChange={handleChange}
+              fullWidth
+            />
+            <TextField
+              label="Resolución de puntaje: URL"
               name="resolucionPuntaje"
               value={form.resolucionPuntaje}
               onChange={handleChange}
               fullWidth
+              error={Boolean(
+                form.resolucionPuntaje.trim() && !getHttpDocumentUrl(form.resolucionPuntaje)
+              )}
+              helperText={
+                form.resolucionPuntaje.trim() && !getHttpDocumentUrl(form.resolucionPuntaje)
+                  ? "Ingresá una URL HTTP o HTTPS válida"
+                  : " "
+              }
             />
           </Stack>
-
-          <Stack direction="row" spacing={2}>
-            <TextField label="Dictamen" name="dictamen" value={form.dictamen} onChange={handleChange} fullWidth />
-            <TextField label="Modalidad" name="modalidad" value={form.modalidad} onChange={handleChange} fullWidth />
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+            <TextField
+              label="Dictamen: identificador"
+              name="dictamenNumero"
+              value={form.dictamenNumero}
+              onChange={handleChange}
+              fullWidth
+            />
+            <TextField
+              label="Dictamen: URL"
+              name="dictamen"
+              value={form.dictamen}
+              onChange={handleChange}
+              fullWidth
+              error={Boolean(form.dictamen.trim() && !getHttpDocumentUrl(form.dictamen))}
+              helperText={
+                form.dictamen.trim() && !getHttpDocumentUrl(form.dictamen)
+                  ? "Ingresá una URL HTTP o HTTPS válida"
+                  : " "
+              }
+            />
           </Stack>
+          <TextField
+            label="Programa: URL"
+            name="programa"
+            value={form.programa}
+            onChange={handleChange}
+            fullWidth
+            error={Boolean(form.programa.trim() && !getHttpDocumentUrl(form.programa))}
+            helperText={
+              form.programa.trim() && !getHttpDocumentUrl(form.programa)
+                ? "Ingresá una URL HTTP o HTTPS válida"
+                : " "
+            }
+          />
+          <TextField
+            label="Modalidad"
+            name="modalidad"
+            value={form.modalidad}
+            onChange={handleChange}
+            fullWidth
+          />
 
           <Stack direction="row" spacing={2}>
             <TextField
-              label="Carga horaria total"
+              label="Carga horaria"
               name="cargaHoraria"
               type="number"
               value={form.cargaHoraria}
-              onChange={handleChange}
-              fullWidth
-            />
-            <TextField
-              label="Horas sincronicas"
-              name="horasSincronicas"
-              type="number"
-              value={form.horasSincronicas}
-              onChange={handleChange}
-              fullWidth
-            />
-            <TextField
-              label="Horas virtuales"
-              name="horasVirtuales"
-              type="number"
-              value={form.horasVirtuales}
               onChange={handleChange}
               fullWidth
             />
@@ -255,7 +352,12 @@ export default function PostituloFormDialog({ open, onClose, onSaved, postitulo 
               </Stack>
             ))}
 
-            <Button startIcon={<AddIcon />} variant="outlined" onClick={handleAddTipo} sx={{ alignSelf: "center" }}>
+            <Button
+              startIcon={<AddIcon />}
+              variant="outlined"
+              onClick={handleAddTipo}
+              sx={{ alignSelf: "center" }}
+            >
               Agregar tipo
             </Button>
           </Stack>
@@ -266,7 +368,16 @@ export default function PostituloFormDialog({ open, onClose, onSaved, postitulo 
         <Button variant="outlined" onClick={handleClose}>
           Cancelar
         </Button>
-        <Button onClick={handleSubmit} variant="contained" disabled={loading}>
+        <Button
+          onClick={handleSubmit}
+          variant="contained"
+          disabled={
+            loading ||
+            [form.resolucion, form.resolucionPuntaje, form.dictamen, form.programa].some((url) =>
+              Boolean(url.trim() && !getHttpDocumentUrl(url))
+            )
+          }
+        >
           {loading ? (
             <CircularProgress size={14} color="inherit" />
           ) : postitulo ? (

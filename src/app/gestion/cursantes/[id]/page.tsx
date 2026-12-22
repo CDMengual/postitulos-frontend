@@ -1,5 +1,7 @@
 "use client";
 
+import ContentLoading from "@/shared/components/ui/ContentLoading";
+
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import {
@@ -8,7 +10,6 @@ import {
   AccordionSummary,
   Box,
   Button,
-  CircularProgress,
   Stack,
   Typography,
 } from "@mui/material";
@@ -45,11 +46,7 @@ export default function CursanteDetailPage() {
   }, [loadAulas, openAssign]);
 
   if (loading && !cursante) {
-    return (
-      <Stack minHeight="50vh" alignItems="center" justifyContent="center">
-        <CircularProgress />
-      </Stack>
-    );
+    return <ContentLoading />;
   }
 
   if (!cursante) return null;
@@ -75,7 +72,8 @@ export default function CursanteDetailPage() {
         {!puedeAsignarAula && (
           <Box mb={2}>
             <Typography variant="body2" color="text.secondary">
-              Solo se pueden asignar aulas a cursantes con estado de inscripcion &quot;Admitido&quot;.
+              Solo se pueden asignar aulas a cursantes con estado de inscripcion
+              &quot;Admitido&quot;.
             </Typography>
           </Box>
         )}

@@ -1,13 +1,6 @@
-export type EstadoInscripcionPrivada =
-  | "PENDIENTE"
-  | "ASIGNADA"
-  | "LISTA_ESPERA"
-  | "RECHAZADA";
+export type EstadoInscripcionPrivada = "PENDIENTE" | "ASIGNADA" | "LISTA_ESPERA" | "RECHAZADA";
 
-export type DocumentacionInscripcion =
-  | "VERIFICADA"
-  | "PENDIENTE"
-  | "NO_CORRESPONDE";
+export type DocumentacionInscripcion = "VERIFICADA" | "PENDIENTE" | "NO_CORRESPONDE";
 
 export const INSCRIPCION_ESTADOS: EstadoInscripcionPrivada[] = [
   "PENDIENTE",
@@ -57,7 +50,11 @@ export interface InscripcionListadoItem {
   } | null;
 }
 
+export type RevisionAdjunto = "VERIFICADO" | "OBSERVADO" | null;
+
 export interface InscripcionDetalle {
+  revisionDni: RevisionAdjunto;
+  revisionTitulo: RevisionAdjunto;
   id: number;
   nombre: string;
   apellido: string;
@@ -96,7 +93,16 @@ export interface InscripcionesListData {
   totalPages: number;
 }
 
+export type EstadoCohorteFiltro =
+  | ""
+  | "INSCRIPCION"
+  | "ACTIVA"
+  | "INACTIVA"
+  | "FINALIZADA"
+  | "CANCELADA";
+
 export interface ListInscripcionesFilters {
+  estadoCohorte?: EstadoCohorteFiltro;
   page: number;
   limit: number;
   cohorteId?: string;
