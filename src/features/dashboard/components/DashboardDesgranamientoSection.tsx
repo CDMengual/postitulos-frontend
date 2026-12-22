@@ -37,6 +37,7 @@ import {
   WorkspacePremium,
 } from "@mui/icons-material";
 import { getDashboardDesgranamiento } from "@/features/dashboard/api";
+import { useDashboardDemo } from "../demo/mode";
 import { DashboardDesgranamientoRow } from "@/features/dashboard/model/types";
 
 Chart.register(
@@ -179,6 +180,7 @@ function PostituloSummaryCard({ item }: { item: DashboardDesgranamientoRow }) {
 }
 
 export default function DashboardDesgranamientoSection({ year }: Props) {
+  const { dashboardDemo } = useDashboardDemo();
   const [series, setSeries] = useState<DashboardDesgranamientoRow[]>([]);
   const selectedAnio = year === "all" ? "" : year;
   const [selectedPostituloId, setSelectedPostituloId] = useState<number | "">("");
@@ -196,7 +198,7 @@ export default function DashboardDesgranamientoSection({ year }: Props) {
       setLoading(true);
       setError(null);
       try {
-        const data = await getDashboardDesgranamiento();
+        const data = await getDashboardDesgranamiento(dashboardDemo);
         const safeData = Array.isArray(data) ? data : [];
         setSeries(safeData);
       } catch {
@@ -208,7 +210,7 @@ export default function DashboardDesgranamientoSection({ year }: Props) {
     };
 
     void load();
-  }, []);
+  }, [dashboardDemo]);
 
   const postitulosDisponibles = useMemo(
     () =>

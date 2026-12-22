@@ -16,9 +16,11 @@ import { useRouter } from "next/navigation";
 import { useUserContext } from "@/shared/components/providers/UserProvider";
 import api from "@/shared/api/client";
 import PersonIcon from "@mui/icons-material/Person";
+import { useDashboardDemo } from "@/features/dashboard/demo/mode";
 
 export default function Navbar() {
   const { user, setUser } = useUserContext();
+  const { dashboardDemo, canToggle, setDemo } = useDashboardDemo();
   const router = useRouter();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
@@ -65,7 +67,7 @@ export default function Navbar() {
 
         {/* Menú de usuario */}
         <Box>
-          <IconButton onClick={handleMenuOpen} sx={{ p: 0 }}>
+          <IconButton aria-label="Menú de usuario" onClick={handleMenuOpen} sx={{ p: 0 }}>
             <Avatar
               sx={{ bgcolor: "primary.contrastText", color: "primary.main" }}
             >
@@ -101,6 +103,21 @@ export default function Navbar() {
             <Divider />
 
             <MenuItem onClick={() => router.push("/gestion/perfil")}>Perfil</MenuItem>
+            {canToggle && (
+              <MenuItem
+                onClick={() => {
+                  handleMenuClose();
+                  setDemo(!dashboardDemo);
+                }}
+              >
+                <Box>
+                  <Typography>{dashboardDemo ? "Desactivar" : "Activar"} datos ficticios</Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Solo en el dashboard
+                  </Typography>
+                </Box>
+              </MenuItem>
+            )}
             <MenuItem onClick={handleLogout}>Cerrar sesión</MenuItem>
           </Menu>
         </Box>

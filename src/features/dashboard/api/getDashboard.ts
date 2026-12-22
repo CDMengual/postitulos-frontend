@@ -6,7 +6,8 @@ export interface DashboardFilters {
   fechaHasta?: string;
 }
 
-export async function getDashboard(filters?: DashboardFilters): Promise<DashboardData> {
+export async function getDashboard(filters?: DashboardFilters, dashboardDemo = false): Promise<DashboardData> {
+  if (dashboardDemo) return (await import("../demo/data")).buildDemo().dashboard;
   const response = await api.get<DashboardApiResponse>("/dashboard", {
     params: filters,
   });

@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { DashboardData } from "@/features/dashboard/model/types";
 import { DashboardFilters, getDashboard } from "@/features/dashboard/api";
 
-export function useDashboard() {
+export function useDashboard(dashboardDemo = false) {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -14,7 +14,7 @@ export function useDashboard() {
     setError(null);
 
     try {
-      const data = await getDashboard(filters);
+      const data = await getDashboard(filters, dashboardDemo);
       setDashboard(data);
       return data;
     } catch {
@@ -24,7 +24,7 @@ export function useDashboard() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [dashboardDemo]);
 
   return {
     dashboard,

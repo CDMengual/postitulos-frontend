@@ -19,15 +19,27 @@ import {
 } from "@/features/dashboard";
 import { useUserContext } from "@/shared/components/providers/UserProvider";
 import { appToast } from "@/shared/lib/toast";
+import { useDashboardDemo } from "@/features/dashboard/demo/mode";
 
 export default function GestionIndex() {
+  const { dashboardDemo, setDemo } = useDashboardDemo();
+  return (
+    <DashboardPage
+      key={dashboardDemo ? "demo" : "real"}
+      dashboardDemo={dashboardDemo}
+      exitDemo={() => setDemo(false)}
+    />
+  );
+}
+
+function DashboardPage({ dashboardDemo, exitDemo }: { dashboardDemo: boolean; exitDemo: () => void }) {
   const router = useRouter();
   const { user, loading: userLoading } = useUserContext();
   const currentYear = new Date().getFullYear();
   const [activeTab, setActiveTab] = useState<DashboardTabValue>("current");
   const [selectedHistoricalYear, setSelectedHistoricalYear] =
     useState<DashboardHistoricalFilter>("all");
-  const { dashboard, loading, error, loadDashboard } = useDashboard();
+  const { dashboard, loading, error, loadDashboard } = useDashboard(dashboardDemo);
 
   useEffect(() => {
     if (userLoading) return;
@@ -94,6 +106,23 @@ export default function GestionIndex() {
         </Button>
       </Stack>
 
+      {dashboardDemo && (
+        <Alert
+          severity="warning"
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={exitDemo}
+            >
+              Salir de la demo
+            </Button>
+          }
+        >
+          Modo demo · Estadísticas ficticias. Solo el dashboard usa datos de prueba. Los demás
+          módulos operan sobre la base real.
+        </Alert>
+      )}
       {error ? (
         <Alert
           severity="error"
