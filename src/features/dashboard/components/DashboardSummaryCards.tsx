@@ -12,11 +12,14 @@ interface SummaryMetric {
 
 interface Props {
   metrics: SummaryMetric[];
+  loading?: boolean;
 }
 
-export default function DashboardSummaryCards({ metrics }: Props) {
+export default function DashboardSummaryCards({ metrics, loading }: Props) {
   return (
     <Box
+      aria-busy={loading}
+      aria-label={loading ? "Cargando indicadores" : undefined}
       sx={{
         display: "grid",
         gap: 3,
@@ -31,7 +34,7 @@ export default function DashboardSummaryCards({ metrics }: Props) {
         <DashboardKpiCard
           key={metric.label}
           label={metric.label}
-          value={metric.value}
+          value={loading ? undefined : metric.value}
           icon={metric.icon}
         />
       ))}

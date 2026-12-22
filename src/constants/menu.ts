@@ -1,75 +1,94 @@
 import {
-  Home,
-  School,
-  People,
-  Description,
-  Domain,
-  CoPresent,
-  Person,
-  CalendarMonth,
-  AssignmentTurnedIn,
+  HomeOutlined,
+  SchoolOutlined,
+  CalendarMonthOutlined,
+  CoPresentOutlined,
+  PeopleOutlined,
+  AssignmentTurnedInOutlined,
+  DescriptionOutlined,
+  DomainOutlined,
+  PersonOutlined,
 } from "@mui/icons-material";
+import type { UserRole } from "@/features/usuarios";
 
-import { UserRole } from "@/features/usuarios";
+interface MenuGroup {
+  title: string;
+  items: Array<{ label: string; path: string; roles: UserRole[]; icon: React.ElementType }>;
+}
 
-export const menuItems: Array<{
-  label: string;
-  path: string;
-  roles: UserRole[];
-  icon: React.ElementType;
-}> = [
+export const menuGroups: MenuGroup[] = [
   {
-    label: "Inicio",
-    path: "/gestion",
-    roles: ["ADMIN", "REFERENTE"],
-    icon: Home,
+    title: "",
+    items: [
+      {
+        label: "Inicio",
+        path: "/gestion",
+        roles: ["ADMIN", "REFERENTE"],
+        icon: HomeOutlined,
+      },
+    ],
   },
   {
-    label: "Aulas",
-    path: "/gestion/aulas",
-    roles: ["ADMIN", "REFERENTE"],
-    icon: CoPresent,
+    title: "Gestión académica",
+    items: [
+      {
+        label: "Postítulos",
+        path: "/gestion/postitulos",
+        roles: ["ADMIN", "REFERENTE"],
+        icon: SchoolOutlined,
+      },
+      {
+        label: "Cohortes",
+        path: "/gestion/cohortes",
+        roles: ["ADMIN"],
+        icon: CalendarMonthOutlined,
+      },
+      {
+        label: "Aulas",
+        path: "/gestion/aulas",
+        roles: ["ADMIN", "REFERENTE"],
+        icon: CoPresentOutlined,
+      },
+      {
+        label: "Cursantes",
+        path: "/gestion/cursantes",
+        roles: ["ADMIN"],
+        icon: PeopleOutlined,
+      },
+    ],
   },
   {
-    label: "Postítulos",
-    path: "/gestion/postitulos",
-    roles: ["ADMIN", "REFERENTE"],
-    icon: School,
+    title: "Inscripciones",
+    items: [
+      {
+        label: "Inscripciones",
+        path: "/gestion/inscripciones",
+        roles: ["ADMIN", "REFERENTE"],
+        icon: AssignmentTurnedInOutlined,
+      },
+      {
+        label: "Formularios",
+        path: "/gestion/formularios",
+        roles: ["ADMIN"],
+        icon: DescriptionOutlined,
+      },
+    ],
   },
   {
-    label: "Usuarios",
-    path: "/gestion/usuarios",
-    roles: ["ADMIN"],
-    icon: Person,
-  },
-  {
-    label: "Institutos",
-    path: "/gestion/institutos",
-    roles: ["ADMIN"],
-    icon: Domain,
-  },
-  {
-    label: "Cursantes",
-    path: "/gestion/cursantes",
-    roles: ["ADMIN"],
-    icon: People,
-  },
-  {
-    label: "Inscripciones",
-    path: "/gestion/inscripciones",
-    roles: ["ADMIN", "REFERENTE"],
-    icon: AssignmentTurnedIn,
-  },
-  {
-    label: "Cohortes",
-    path: "/gestion/cohortes",
-    roles: ["ADMIN"],
-    icon: CalendarMonth,
-  },
-  {
-    label: "Formularios",
-    path: "/gestion/formularios",
-    roles: ["ADMIN"],
-    icon: Description,
+    title: "Administración",
+    items: [
+      {
+        label: "Institutos",
+        path: "/gestion/institutos",
+        roles: ["ADMIN"],
+        icon: DomainOutlined,
+      },
+      {
+        label: "Usuarios",
+        path: "/gestion/usuarios",
+        roles: ["ADMIN"],
+        icon: PersonOutlined,
+      },
+    ],
   },
 ];

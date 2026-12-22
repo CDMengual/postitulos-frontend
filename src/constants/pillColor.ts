@@ -17,11 +17,12 @@ export const estadoCursanteMeta: Record<
   { label: string; color: ChipProps["color"] | string }
 > = {
   INSCRIPTO: { label: "Inscripto", color: "info" },
-  EN_REVISION: { label: "En revision", color: "warning" },
+  EN_REVISION: { label: "En revisión", color: "warning" },
   ADMITIDO: { label: "Admitido", color: "success" },
-  LISTA_ESPERA: { label: "Lista de espera", color: "warning" },
+  LISTA_ESPERA: { label: "Lista de espera", color: "secondary" },
   RECHAZADO: { label: "Rechazado", color: "error" },
   ACTIVO: { label: "Activo", color: "success" },
+  FINALIZADO: { label: "Finalizado", color: "info" },
   ADEUDA: { label: "Adeuda", color: "warning" },
   BAJA: { label: "Baja", color: "error" },
   DEFAULT: { label: "Sin estado", color: "default" },
@@ -36,9 +37,9 @@ export const estadoInscripcionPrivadaMeta: Record<
   string,
   { label: string; color: ChipProps["color"] | string }
 > = {
-  PENDIENTE: { label: "Pendiente", color: "#f5b301" },
+  PENDIENTE: { label: "Pendiente", color: "warning" },
   ASIGNADA: { label: "Asignada", color: "success" },
-  LISTA_ESPERA: { label: "Lista de espera", color: "info" },
+  LISTA_ESPERA: { label: "Lista de espera", color: "secondary" },
   RECHAZADA: { label: "Rechazada", color: "error" },
   DEFAULT: { label: "Sin estado", color: "default" },
 };
@@ -53,7 +54,7 @@ export const documentacionCursanteMeta: Record<
   { label: string; color: ChipProps["color"] | string }
 > = {
   VERIFICADA: { label: "Verificada", color: "success" },
-  PENDIENTE: { label: "Pendiente", color: "#f5b301" },
+  PENDIENTE: { label: "Pendiente", color: "warning" },
   NO_CORRESPONDE: { label: "No corresponde", color: "error" },
   DEFAULT: { label: "Sin dato", color: "default" },
 };
@@ -64,8 +65,8 @@ export function getDocumentacionCursanteMeta(estado?: string) {
 }
 
 export const rolMeta: Record<string, { label: string; color: ChipProps["color"] | string }> = {
-  ADMIN: { label: "ADMIN", color: "primary" },
-  REFERENTE: { label: "REFE", color: "warning" },
+  ADMIN: { label: "Administrador", color: "primary" },
+  REFERENTE: { label: "Referente", color: "secondary" },
   DEFAULT: { label: "-", color: "default" },
 };
 

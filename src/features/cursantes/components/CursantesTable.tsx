@@ -1,21 +1,10 @@
 "use client";
+import PersonCell from "@/shared/components/ui/PersonCell";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  DataGrid,
-  GridColDef,
-  GridRenderCellParams,
-  GridPaginationModel,
-} from "@mui/x-data-grid";
-import {
-  Box,
-  IconButton,
-  Menu,
-  MenuItem,
-  ListItemIcon,
-  ListItemText,
-} from "@mui/material";
+import { DataGrid, GridColDef, GridRenderCellParams, GridPaginationModel } from "@mui/x-data-grid";
+import { Box, IconButton, Menu, MenuItem, ListItemIcon, ListItemText } from "@mui/material";
 import {
   MoreVert as MoreVertIcon,
   Delete as DeleteIcon,
@@ -78,9 +67,10 @@ export default function CursantesTable({
   const columns: GridColDef[] = [
     {
       field: "apellidoNombre",
+      renderCell: ({ row }) => <PersonCell person={row} />,
       headerName: "Apellido y nombre",
       flex: 1.3,
-      minWidth: 220,
+      minWidth: 260,
       sortable: false,
       valueGetter: (_, row: Cursante) => `${row.apellido}, ${row.nombre}`,
     },
@@ -99,7 +89,11 @@ export default function CursantesTable({
       sortable: false,
       width: 100,
       renderCell: (params: GridRenderCellParams<Cursante>) => (
-        <IconButton size="small" onClick={(event) => handleMenuOpen(event, params.row)}>
+        <IconButton
+          aria-label="Acciones"
+          size="small"
+          onClick={(event) => handleMenuOpen(event, params.row)}
+        >
           <MoreVertIcon fontSize="small" />
         </IconButton>
       ),
@@ -113,6 +107,8 @@ export default function CursantesTable({
   return (
     <Box sx={{ width: "100%", maxHeight: 600 }}>
       <DataGrid
+        rowHeight={64}
+        initialState={{ columns: { columnVisibilityModel: { email: false } } }}
         rows={data}
         columns={columns}
         getRowId={(row) => row.id}

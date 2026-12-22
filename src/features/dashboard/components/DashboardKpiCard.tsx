@@ -1,31 +1,24 @@
 "use client";
 
-import { Card, CardContent, Stack, Typography, Box } from "@mui/material";
+import { Card, CardContent, Skeleton, Stack, Typography, Box } from "@mui/material";
 import type { SvgIconComponent } from "@mui/icons-material";
 
 interface Props {
   label: string;
-  value: number;
+  value?: number;
   icon: SvgIconComponent;
 }
 
 export default function DashboardKpiCard({ label, value, icon: Icon }: Props) {
   return (
-    <Card
-      variant="hoverable"
-      sx={{
-        height: "100%",
-        borderColor: "#cfe1f8",
-        background: "linear-gradient(180deg, #ffffff 0%, #f4f8fd 100%)",
-      }}
-    >
+    <Card sx={{ height: "100%" }}>
       <CardContent sx={{ p: 2.5 }}>
         <Stack direction="row">
           <Stack spacing={1}>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: "#526577", fontWeight: 500 }}>
               {label}
             </Typography>
-            <Stack spacing={3} direction="row" alignItems="flex-start">
+            <Stack spacing={2} direction="row" alignItems="center">
               <Box
                 sx={{
                   width: 44,
@@ -33,15 +26,15 @@ export default function DashboardKpiCard({ label, value, icon: Icon }: Props) {
                   borderRadius: 2,
                   display: "grid",
                   placeItems: "center",
-                  backgroundColor: "#f5f5f5",
-                  color: "primary.main",
+                  backgroundColor: "#e5f7f9",
+                  color: "primary.dark",
                   flexShrink: 0,
                 }}
               >
                 <Icon fontSize="small" />
               </Box>
-              <Typography variant="h4" sx={{ fontWeight: 400 }}>
-                {value.toLocaleString("es-AR")}
+              <Typography variant="h4" sx={{ fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
+                {value === undefined ? <Skeleton width={72} /> : value.toLocaleString("es-AR")}
               </Typography>
             </Stack>
           </Stack>

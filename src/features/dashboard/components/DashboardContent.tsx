@@ -28,9 +28,7 @@ export default function DashboardContent({
 
   return (
     <>
-      <DashboardSectionCard title="Visualizaciones">
-        <DashboardCharts postitulos={sortedPostitulos} resumen={view.resumen} />
-      </DashboardSectionCard>
+      <DashboardCharts postitulos={sortedPostitulos} resumen={view.resumen} />
 
       <DashboardSectionCard
         title="Actividad por instituto"

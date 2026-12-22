@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Box, IconButton, Menu, MenuItem, ListItemIcon, ListItemText } from "@mui/material";
 import {
@@ -13,25 +13,20 @@ import {
 import { DataGrid, GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { Cohorte } from "@/features/cohortes/model/types";
 import PillMenu from "@/shared/components/ui/PillMenu";
-import { updateCohorteEstado } from "@/features/cohortes/api";
 
 interface Props {
   data: Cohorte[];
   loading: boolean;
+  onEstadoChange: (id: number, estado: string) => Promise<void>;
   onEdit: (cohorte: Cohorte) => void;
   onDelete: (cohorte: Cohorte) => void;
 }
 
-export default function CohortesTable({ data, loading, onEdit, onDelete }: Props) {
-  const [rows, setRows] = useState<Cohorte[]>(data || []);
+export default function CohortesTable({ data, loading, onEdit, onDelete, onEstadoChange }: Props) {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedRow, setSelectedRow] = useState<Cohorte | null>(null);
   const open = Boolean(anchorEl);
   const router = useRouter();
-
-  useEffect(() => {
-    setRows(data);
-  }, [data]);
 
   const handleMenuOpen = (e: React.MouseEvent<HTMLElement>, row: Cohorte) => {
     setAnchorEl(e.currentTarget);
@@ -65,35 +60,13 @@ export default function CohortesTable({ data, loading, onEdit, onDelete }: Props
     handleMenuClose();
   };
 
-  // 🔹 Actualiza estado local y API
-  const handleEstadoChange = async (id: number, newEstado: string) => {
-    // ✅ Actualización optimista en UI
-    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, estado: newEstado } : r)));
-
-    try {
-      await updateCohorteEstado(id, newEstado);
-    } catch (err) {
-      console.error("Error cambiando estado:", err);
-      // 🔙 Rollback si falla
-      setRows((prev) =>
-        prev.map((r) =>
-          r.id === id
-            ? {
-                ...r,
-                estado: data.find((d) => d.id === id)?.estado || r.estado,
-              }
-            : r
-        )
-      );
-    }
-  };
-
   const columns: GridColDef[] = useMemo(
     () => [
       { field: "anio", headerName: "Año", width: 100 },
-      { field: "nombre", headerName: "Nombre", flex: 1 },
+      { field: "nombre", headerName: "Nombre", minWidth: 135, flex: 1 },
       {
         field: "postitulo",
+        minWidth: 200,
         headerName: "Postítulo",
         flex: 1.2,
         valueGetter: (_, row) => row.postitulo?.nombre || "-",
@@ -120,7 +93,7 @@ export default function CohortesTable({ data, loading, onEdit, onDelete }: Props
             <PillMenu
               value={row.estado}
               options={options}
-              onChange={(val) => handleEstadoChange(row.id, val)}
+              onChange={(val) => onEstadoChange(row.id, val)}
               filled
             />
           );
@@ -132,26 +105,27 @@ export default function CohortesTable({ data, loading, onEdit, onDelete }: Props
         width: 50,
         sortable: false,
         renderCell: (params: GridRenderCellParams<Cohorte>) => (
-          <IconButton size="small" onClick={(e) => handleMenuOpen(e, params.row)}>
+          <IconButton
+            aria-label="Acciones"
+            size="small"
+            onClick={(e) => handleMenuOpen(e, params.row)}
+          >
             <MoreVertIcon fontSize="small" />
           </IconButton>
         ),
       },
     ],
-    [data]
+    [onEstadoChange]
   );
 
   return (
-    <Box sx={{ width: "100%", minHeight: 600 }}>
+    <Box sx={{ width: "100%" }}>
       <DataGrid
         loading={loading}
-        rows={rows}
+        rows={data}
         columns={columns}
         getRowId={(row) => row.id}
         disableRowSelectionOnClick
-        localeText={{
-          noRowsLabel: "No hay cohortes registradas",
-        }}
       />
 
       {/* Menú de acciones */}

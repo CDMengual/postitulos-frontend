@@ -1,33 +1,58 @@
 "use client";
-import { Chip, ChipProps } from "@mui/material";
+
+import { Chip, type ChipProps } from "@mui/material";
+import { alpha, darken } from "@mui/material/styles";
 
 interface PillProps extends Omit<ChipProps, "color"> {
-  color?: ChipProps["color"] | string;
+  color?: string;
 }
 
-export default function Pill({ color, sx, ...props }: PillProps) {
-  const isCustomColor =
-    typeof color === "string" &&
-    (color.startsWith("#") || color.startsWith("rgb"));
+const tones: Record<string, { bg: string; text: string }> = {
+  primary: { bg: "#e5f7f9", text: "#006b78" },
+  secondary: { bg: "#f4f3ff", text: "#5925dc" },
+  success: { bg: "#ecfdf3", text: "#067647" },
+  info: { bg: "#eff8ff", text: "#175cd3" },
+  warning: { bg: "#fffaeb", text: "#b54708" },
+  error: { bg: "#fef3f2", text: "#b42318" },
+  default: { bg: "#f2f4f7", text: "#475467" },
+};
 
+export default function Pill({ color = "default", sx = [], ...props }: PillProps) {
+  const tone =
+    color.startsWith("#") || color.startsWith("rgb")
+      ? { bg: alpha(color, 0.09), text: darken(color, 0.38) }
+      : (tones[color] ?? tones.default);
   return (
     <Chip
-      variant={props.variant || "outlined"}
-      size={props.size || "small"}
-      sx={{
-        borderRadius: "999px",
-        fontWeight: 600,
-        textTransform: "capitalize",
-        px: 1.5,
-        ...(isCustomColor && {
-          borderColor: color,
-          color: props.variant === "filled" ? "#fff" : color,
-          backgroundColor: props.variant === "filled" ? color : "transparent",
-        }),
-        ...sx,
-      }}
-      color={isCustomColor ? undefined : (color as ChipProps["color"])}
+      size="small"
       {...props}
+      sx={[
+        {
+          fontWeight: 500,
+          fontSize: 12,
+          borderRadius: "999px",
+          border: 0,
+          bgcolor: tone.bg,
+          color: tone.text,
+          boxShadow: "none",
+          "& .MuiChip-label": { px: 1.25 },
+          "& .MuiChip-label::before": {
+            content: '""',
+            display: "inline-block",
+            width: 6,
+            height: 6,
+            borderRadius: "50%",
+            bgcolor: "currentColor",
+            mr: 0.75,
+            verticalAlign: "2px",
+          },
+          "&.MuiChip-clickable:hover, &.Mui-focusVisible": {
+            bgcolor: tone.bg,
+            boxShadow: "inset 0 0 0 1px currentColor",
+          },
+        },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
     />
   );
 }

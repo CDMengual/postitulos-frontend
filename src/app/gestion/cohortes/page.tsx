@@ -1,18 +1,15 @@
 "use client";
+import PageHeader from "@/shared/components/ui/PageHeader";
+import DataTableCard from "@/shared/components/ui/DataTableCard";
+import FilterBar from "@/shared/components/ui/FilterBar";
+import SearchField from "@/shared/components/ui/SearchField";
+import CalendarMonthOutlined from "@mui/icons-material/CalendarMonthOutlined";
+import { normalizeSearch } from "@/shared/lib/normalizeSearch";
 
-import { useMemo, useState } from "react";
-import {
-  Box,
-  Button,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { updateCohorteEstado } from "@/features/cohortes/api";
+import { useCallback, useMemo, useState } from "react";
+import { Button, FormControl, InputLabel, MenuItem, Select, Stack } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
-import BackButton from "@/shared/components/ui/BackButton";
 import ConfirmDialog from "@/shared/components/ui/ConfirmDeleteDialog";
 import { appToast } from "@/shared/lib/toast";
 import { getEstadoCohorteMeta } from "@/constants/pillColor";
@@ -70,76 +67,134 @@ export default function CohortesPage() {
     []
   );
 
+  const handleEstadoChange = useCallback(
+    async (id: number, estado: string) => {
+      try {
+        await updateCohorteEstado(id, estado);
+      } catch {
+        appToast.error("No se pudo cambiar el estado de la cohorte.");
+        return;
+      }
+      try {
+        await refresh();
+      } catch {
+        appToast.error("El estado se guardó, pero no se pudo actualizar el listado.");
+      }
+    },
+    [refresh]
+  );
+
+  const [search, setSearch] = useState("");
+  const filtered = useMemo(() => {
+    const query = normalizeSearch(search);
+    if (!query) return cohortes;
+    return cohortes.filter((cohorte) =>
+      normalizeSearch(
+        [cohorte.nombre, cohorte.anio, cohorte.postitulo?.nombre, cohorte.postitulo?.codigo].join(
+          " "
+        )
+      ).includes(query)
+    );
+  }, [cohortes, search]);
   return (
-    <>
-      <BackButton sx={{ mb: 2 }} />
-      <Box p={3}>
-        <Stack direction="row" justifyContent="space-between" alignItems="center" mb={3}>
-          <Typography variant="h5" fontWeight={600}>
-            Cohortes
-          </Typography>
-          <Button variant="contained" startIcon={<AddIcon />} onClick={handleCreate}>
+    <Stack spacing={2}>
+      <PageHeader
+        icon={<CalendarMonthOutlined sx={{ fontSize: 28 }} />}
+        title="Cohortes"
+        description="Organizá las ediciones, las fechas y los cupos de cada postítulo."
+        actions={
+          <Button
+            variant="contained"
+            disableElevation
+            sx={{ minHeight: 40 }}
+            startIcon={<AddIcon />}
+            onClick={handleCreate}
+          >
             Crear cohorte
           </Button>
-        </Stack>
-
-        <Stack
-          direction={{ xs: "column", md: "row" }}
-          spacing={2}
-          mb={3}
-          alignItems={{ xs: "stretch", md: "center" }}
-        >
-          <FormControl size="small" sx={{ minWidth: { xs: "100%", md: 240 } }}>
-            <InputLabel id="cohortes-estado-filter-label">Estado</InputLabel>
-            <Select
-              labelId="cohortes-estado-filter-label"
-              label="Estado"
-              value={estadoFilter}
-              onChange={(event) => setEstadoFilter(event.target.value)}
-            >
-              <MenuItem value="DEFAULT">En inscripcion y activas</MenuItem>
-              <MenuItem value="ALL">Todos</MenuItem>
-              {estadoOptions.map((estado) => (
-                <MenuItem key={estado} value={estado}>
-                  {getEstadoCohorteMeta(estado).label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-
-          <Typography variant="body2" color="text.secondary">
-            {cohortes.length} cohorte{cohortes.length === 1 ? "" : "s"}
-          </Typography>
-        </Stack>
-
+        }
+      />
+      <DataTableCard
+        empty={
+          !loading &&
+          filtered.length === 0 && {
+            title: "No hay cohortes en inscripción ni activas",
+            filtered: !!search || estadoFilter !== "DEFAULT",
+            action: { label: "Crear cohorte", onClick: handleCreate },
+          }
+        }
+        filters={
+          <FilterBar
+            summary={
+              loading
+                ? "Cargando…"
+                : filtered.length === 1
+                  ? "1 cohorte"
+                  : `${filtered.length} cohortes`
+            }
+            onReset={
+              search || estadoFilter !== "DEFAULT"
+                ? () => {
+                    setSearch("");
+                    setEstadoFilter("DEFAULT");
+                  }
+                : undefined
+            }
+          >
+            <SearchField
+              placeholder="Buscar por cohorte, año o postítulo"
+              value={search}
+              onChange={setSearch}
+            />
+            <FormControl size="small" sx={{ flex: "1 1 240px", minWidth: 0 }}>
+              <InputLabel id="cohortes-estado-filter-label">Estado</InputLabel>
+              <Select
+                labelId="cohortes-estado-filter-label"
+                label="Estado"
+                value={estadoFilter}
+                onChange={(event) => setEstadoFilter(event.target.value)}
+              >
+                <MenuItem value="DEFAULT">En inscripción y activas</MenuItem>
+                <MenuItem value="ALL">Todos</MenuItem>
+                {estadoOptions.map((estado) => (
+                  <MenuItem key={estado} value={estado}>
+                    {getEstadoCohorteMeta(estado).label}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </FilterBar>
+        }
+      >
         <CohortesTable
+          onEstadoChange={handleEstadoChange}
           loading={loading}
-          data={cohortes}
+          data={filtered}
           onEdit={handleEdit}
           onDelete={handleDelete}
         />
+      </DataTableCard>
 
-        <CohorteFormDialog
-          open={openForm}
-          onClose={() => setOpenForm(false)}
-          onSaved={() => {
-            setOpenForm(false);
-            void refresh();
-          }}
-          cohorte={selected}
-        />
+      <CohorteFormDialog
+        open={openForm}
+        onClose={() => setOpenForm(false)}
+        onSaved={() => {
+          setOpenForm(false);
+          void refresh();
+        }}
+        cohorte={selected}
+      />
 
-        <ConfirmDialog
-          open={openConfirm}
-          onClose={() => setOpenConfirm(false)}
-          onConfirm={handleConfirmDelete}
-          title="Confirmar eliminacion"
-          message="Estas seguro de que queres eliminar la cohorte"
-          highlightText={selected?.nombre}
-          confirmLabel="Eliminar"
-          confirmColor="error"
-        />
-      </Box>
-    </>
+      <ConfirmDialog
+        open={openConfirm}
+        onClose={() => setOpenConfirm(false)}
+        onConfirm={handleConfirmDelete}
+        title="Confirmar eliminacion"
+        message="Estas seguro de que queres eliminar la cohorte"
+        highlightText={selected?.nombre}
+        confirmLabel="Eliminar"
+        confirmColor="error"
+      />
+    </Stack>
   );
 }

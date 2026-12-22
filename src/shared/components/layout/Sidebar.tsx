@@ -1,109 +1,153 @@
 "use client";
 
 import { useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
+  Box,
   Drawer,
   List,
   ListItemButton,
-  ListItemIcon,
-  ListItemText,
   Toolbar,
   IconButton,
   Divider,
+  Tooltip,
+  Typography,
 } from "@mui/material";
-import { MenuOpen, ChevronRight } from "@mui/icons-material";
+import { MenuOpen, ChevronRight, Close } from "@mui/icons-material";
 import Image from "next/image";
-import { menuItems } from "@/constants/menu";
+import { menuGroups } from "@/constants/menu";
 import { useUserContext } from "@/shared/components/providers/UserProvider";
 import { useSidebar } from "@/shared/components/providers/SidebarProvider";
 import LoadingOverlay from "@/shared/components/ui/LoadingOverlay";
-
-const drawerWidth = 240;
-const collapsedWidth = 72;
 
 export default function Sidebar() {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const { user } = useUserContext();
-  const { open, toggle } = useSidebar();
+  const { open, mobile, sidebarWidth, toggle, closeMobile } = useSidebar();
   const pathname = usePathname();
-
-  const items = user ? menuItems.filter((item) => item.roles.includes(user.rol)) : [];
+  const showLabels = mobile || open;
+  const toggleLabel = mobile ? "Cerrar menú" : open ? "Contraer menú" : "Expandir menú";
 
   const handleNavigation = (path: string) => {
-    if (path === pathname) return;
-    startTransition(() => router.push(path));
+    closeMobile();
+    if (path !== pathname) startTransition(() => router.push(path));
   };
 
   return (
     <>
       <Drawer
-        variant="permanent"
+        variant={mobile ? "temporary" : "permanent"}
+        open={mobile ? open : true}
+        onClose={closeMobile}
         sx={{
-          width: open ? drawerWidth : collapsedWidth,
+          width: mobile ? undefined : sidebarWidth,
           flexShrink: 0,
           transition: "width 0.3s ease",
-          [`& .MuiDrawer-paper`]: {
-            width: open ? drawerWidth : collapsedWidth,
+          "& .MuiDrawer-paper": {
+            width: mobile ? "min(288px, 88vw)" : sidebarWidth,
             boxSizing: "border-box",
             overflowX: "hidden",
+            borderRight: 0,
+            boxShadow: "3px 0 12px rgba(15,23,42,.05)",
             transition: "width 0.3s ease",
+            borderRadius: mobile ? "0 18px 18px 0" : 0,
           },
         }}
       >
-        {/* Header con logo y toggle */}
         <Toolbar
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: open ? "space-between" : "center",
-          }}
+          disableGutters
+          sx={{ px: showLabels ? 2 : 0, justifyContent: showLabels ? "space-between" : "center" }}
         >
-          {open && (
+          {showLabels && (
             <Image
               src="/assets/logos/logo_pba.svg"
-              alt="Logo PBA"
-              width={120}
-              height={40}
+              alt="Gobierno de la Provincia de Buenos Aires"
+              width={132}
+              height={44}
               priority
             />
           )}
-          <IconButton onClick={toggle}>{open ? <MenuOpen /> : <ChevronRight />}</IconButton>
+          <IconButton aria-label={toggleLabel} onClick={toggle} sx={{ color: "#526577" }}>
+            {mobile ? <Close /> : open ? <MenuOpen /> : <ChevronRight />}
+          </IconButton>
         </Toolbar>
-
-        <Divider />
-
-        <List>
-          {items.map((item) => {
-            const Icon = item.icon;
-            const selected = pathname === item.path;
+        <Box component="nav" aria-label="Navegación principal" sx={{ p: 1.5 }}>
+          {menuGroups.map((group) => {
+            const items = group.items.filter((item) => user && item.roles.includes(user.rol));
+            if (!items.length) return null;
             return (
-              <ListItemButton
-                key={item.path}
-                onClick={() => handleNavigation(item.path)}
-                selected={selected}
-                sx={{
-                  justifyContent: open ? "center" : "center",
-                  px: 2,
-                }}
+              <List
+                key={group.title}
+                disablePadding
+                component="div"
+                sx={{ mt: group.title ? 2 : 0 }}
               >
-                <ListItemIcon
-                  sx={{
-                    minWidth: 0,
-                    mr: open ? 2 : "auto",
-                    justifyContent: "center",
-                    padding: 0,
-                  }}
-                >
-                  <Icon fontSize="medium" />
-                </ListItemIcon>
-                {open && <ListItemText primary={item.label} sx={{ m: 0 }} />}
-              </ListItemButton>
+                {group.title &&
+                  (showLabels ? (
+                    <Typography
+                      component="div"
+                      sx={{
+                        px: 1.5,
+                        mb: 0.75,
+                        color: "#607287",
+                        fontSize: 11,
+                        fontWeight: 700,
+                        letterSpacing: "0.08em",
+                        whiteSpace: "nowrap",
+                        textTransform: "uppercase",
+                      }}
+                    >
+                      {group.title}
+                    </Typography>
+                  ) : (
+                    <Divider sx={{ mx: 1, mb: 1.5 }} />
+                  ))}
+                {items.map(({ icon: Icon, label, path }) => {
+                  const selected =
+                    pathname === path || (path !== "/gestion" && pathname.startsWith(path + "/"));
+                  return (
+                    <Tooltip key={path} title={showLabels ? "" : label} placement="right" arrow>
+                      <ListItemButton
+                        aria-label={label}
+                        aria-current={selected ? "page" : undefined}
+                        onClick={() => handleNavigation(path)}
+                        selected={selected}
+                        sx={{
+                          gap: 1.5,
+                          px: 1.5,
+                          mb: 0.5,
+                          minHeight: 44,
+                          borderRadius: "10px",
+                          justifyContent: showLabels ? "flex-start" : "center",
+                          color: "#344054",
+                          fontSize: 14,
+                          fontWeight: 500,
+                          whiteSpace: "nowrap",
+                          "& svg": { color: "#64748b", fontSize: 22 },
+                          "&:hover": { bgcolor: "#f3f7fa" },
+                          "&.Mui-selected, &.Mui-selected:hover": {
+                            bgcolor: "#e5f7f9",
+                            color: "primary.dark",
+                            fontWeight: 600,
+                            "& svg": { color: "inherit" },
+                          },
+                          "&.Mui-focusVisible": {
+                            outline: "2px solid",
+                            outlineColor: "primary.dark",
+                          },
+                        }}
+                      >
+                        <Icon />
+                        {showLabels && label}
+                      </ListItemButton>
+                    </Tooltip>
+                  );
+                })}
+              </List>
             );
           })}
-        </List>
+        </Box>
       </Drawer>
       {isPending && <LoadingOverlay />}
     </>

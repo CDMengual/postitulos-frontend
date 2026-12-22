@@ -1,6 +1,8 @@
 "use client";
 
-import { Box, LinearProgress } from "@mui/material";
+import { Box, LinearProgress, ThemeProvider } from "@mui/material";
+import "@fontsource-variable/inter";
+import gestionTheme from "@/shared/theme/gestion";
 import Navbar from "@/shared/components/layout/Navbar";
 import Sidebar from "@/shared/components/layout/Sidebar";
 import UserProvider, { useUserContext } from "@/shared/components/providers/UserProvider";
@@ -19,7 +21,9 @@ function Shell({ children }: { children: React.ReactNode }) {
         display: "flex",
         minHeight: "100vh",
         width: "100%",
-        overflowX: "hidden",
+        bgcolor: "background.default",
+        typography: "body1",
+        color: "text.primary",
       }}
     >
       <Sidebar />
@@ -28,12 +32,20 @@ function Shell({ children }: { children: React.ReactNode }) {
           flex: 1,
           display: "flex",
           flexDirection: "column",
-          overflow: "hidden",
+          minWidth: 0,
         }}
       >
         <Navbar />
 
-        <Box component="main" sx={{ flex: 1, p: 3, overflow: "auto", position: "relative" }}>
+        <Box
+          component="main"
+          sx={{
+            flex: 1,
+            p: { xs: 2, md: 3 },
+            overflow: "auto",
+            position: "relative",
+          }}
+        >
           {children}
         </Box>
       </Box>
@@ -43,10 +55,12 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 export default function GestionLayout({ children }: { children: React.ReactNode }) {
   return (
-    <UserProvider>
-      <SidebarProvider>
-        <Shell>{children}</Shell>
-      </SidebarProvider>
-    </UserProvider>
+    <ThemeProvider theme={gestionTheme}>
+      <UserProvider>
+        <SidebarProvider>
+          <Shell>{children}</Shell>
+        </SidebarProvider>
+      </UserProvider>
+    </ThemeProvider>
   );
 }

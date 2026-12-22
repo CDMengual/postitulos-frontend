@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Menu, MenuItem, CircularProgress } from "@mui/material";
-import { ArrowDropDown } from "@mui/icons-material";
+import { Box, Menu, MenuItem, CircularProgress } from "@mui/material";
+import { KeyboardArrowDown } from "@mui/icons-material";
+import { getEstadoCohorteMeta, getEstadoCursanteMeta } from "@/constants/pillColor";
 import Pill from "./Pill";
 
 interface Option {
@@ -29,7 +30,9 @@ export default function PillMenu({
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [loading, setLoading] = useState(false);
 
-  const current = options.find((o) => o.value === value) || options[0];
+  const current =
+    options.find((o) => o.value === value) ??
+    (value === "CANCELADA" ? getEstadoCohorteMeta(value) : getEstadoCursanteMeta(value));
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     if (!loading && !disabled) setAnchorEl(event.currentTarget);
@@ -54,28 +57,29 @@ export default function PillMenu({
           loading ? (
             <CircularProgress size={14} color="inherit" />
           ) : (
-            current.label
+            <Box
+              component="span"
+              sx={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 0.5,
+                verticalAlign: "middle",
+              }}
+            >
+              {current.label}
+              {!disabled && <KeyboardArrowDown sx={{ fontSize: 16 }} />}
+            </Box>
           )
         }
         color={current.color}
         variant={filled ? "filled" : "outlined"}
         onClick={handleClick}
-        deleteIcon={loading ? undefined : <ArrowDropDown />}
-        onDelete={!loading && !disabled ? handleClick : undefined}
-        sx={{
-          cursor: loading || disabled ? "default" : "pointer",
-          opacity: disabled ? 0.7 : 1,
-          "& .MuiChip-deleteIcon": {
-            color: filled ? "#fff" : current.color,
-          },
-        }}
+        aria-haspopup="menu"
+        aria-expanded={Boolean(anchorEl)}
+        disabled={disabled || loading}
       />
 
-      <Menu
-        anchorEl={anchorEl}
-        open={Boolean(anchorEl)}
-        onClose={() => setAnchorEl(null)}
-      >
+      <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => setAnchorEl(null)}>
         {options.map((opt) => (
           <MenuItem
             key={opt.value}

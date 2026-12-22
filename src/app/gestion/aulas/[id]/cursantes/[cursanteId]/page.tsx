@@ -1,5 +1,7 @@
 "use client";
 
+import { panelStyle } from "@/shared/theme/gestion";
+import DetailHeader from "@/shared/components/ui/DetailHeader";
 import ContentLoading from "@/shared/components/ui/ContentLoading";
 
 import { useMemo } from "react";
@@ -17,7 +19,6 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import BackButton from "@/shared/components/ui/BackButton";
 import Pill from "@/shared/components/ui/Pill";
 import { useAulaCursanteDetail } from "@/features/aulas";
 import { DocumentacionCursante, EstadoCursante } from "@/features/cursantes";
@@ -87,30 +88,24 @@ export default function AulaCursanteDetailPage() {
 
   return (
     <>
-      <BackButton backUrl={`/gestion/aulas/${aulaId}`} />
-      <Box px={3} py={2}>
-        <Stack spacing={3}>
-          <Paper sx={{ p: 3 }}>
-            <Stack
-              direction={{ xs: "column", md: "row" }}
-              alignItems={{ xs: "flex-start", md: "center" }}
-              justifyContent="space-between"
-              spacing={2}
-            >
-              <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} useFlexGap>
-                <Typography variant="h5" fontWeight={700}>
-                  {cursante.apellido}, {cursante.nombre}
-                </Typography>
-                <Pill label={estadoMeta.label} color={estadoMeta.color} variant="filled" />
-                <Pill label={documentacionMeta.label} color={documentacionMeta.color} />
-              </Stack>
-
-              <Typography variant="body2" color="text.secondary">
-                {inscripcionAula.aula?.codigo || "-"}
-              </Typography>
+      <Stack spacing={2}>
+        <DetailHeader
+          section="aulas"
+          parent={{
+            href: `/gestion/aulas/${aulaId}`,
+            label: inscripcionAula.aula?.codigo || "Aula",
+          }}
+          title={`${cursante.apellido}, ${cursante.nombre}`}
+          description={
+            <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1}>
+              <Pill label={estadoMeta.label} color={estadoMeta.color} variant="filled" />
+              <Pill label={documentacionMeta.label} color={documentacionMeta.color} />
             </Stack>
-
-            <Stack direction={{ xs: "column", md: "row" }} spacing={2} mt={3}>
+          }
+        />
+        <Stack spacing={2}>
+          <Paper variant="outlined" sx={{ ...panelStyle, p: { xs: 2, sm: 3 } }}>
+            <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
               <FormControl size="small" sx={{ minWidth: 220 }}>
                 <InputLabel id="estado-aula-cursante-label">Estado</InputLabel>
                 <Select
@@ -147,7 +142,7 @@ export default function AulaCursanteDetailPage() {
             </Stack>
           </Paper>
 
-          <Paper sx={{ p: 3 }}>
+          <Paper variant="outlined" sx={{ ...panelStyle, p: { xs: 2, sm: 3 } }}>
             <Typography variant="h6" mb={2}>
               Datos personales
             </Typography>
@@ -164,7 +159,7 @@ export default function AulaCursanteDetailPage() {
             </Stack>
           </Paper>
 
-          <Paper sx={{ p: 3 }}>
+          <Paper variant="outlined" sx={{ ...panelStyle, p: { xs: 2, sm: 3 } }}>
             <Typography variant="h6" mb={2}>
               Inscripcion en aula
             </Typography>
@@ -180,7 +175,7 @@ export default function AulaCursanteDetailPage() {
             </Stack>
           </Paper>
 
-          <Paper sx={{ p: 3 }}>
+          <Paper variant="outlined" sx={{ ...panelStyle, p: { xs: 2, sm: 3 } }}>
             <Typography variant="h6" mb={2}>
               Observaciones y adjuntos
             </Typography>
@@ -238,7 +233,7 @@ export default function AulaCursanteDetailPage() {
             </Stack>
           </Paper>
         </Stack>
-      </Box>
+      </Stack>
     </>
   );
 }

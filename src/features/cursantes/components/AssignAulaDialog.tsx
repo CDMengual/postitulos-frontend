@@ -1,18 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import {
-  Autocomplete,
-  Button,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Stack,
-  TextField,
-} from "@mui/material";
-import { Skeleton } from "@mui/material";
+import FormDialog from "@/shared/components/ui/FormDialog";
+import DialogIcon from "@mui/icons-material/ClassOutlined";
+import { useMemo, useState } from "react";
+import { Autocomplete, Button, CircularProgress, Skeleton, Stack, TextField } from "@mui/material";
 import { Aula } from "@/features/aulas/model/types";
 
 interface Props {
@@ -47,13 +38,6 @@ export default function AssignAulaDialog({
     [aulas, assignedCodesSet]
   );
 
-  useEffect(() => {
-    if (!open) {
-      setSelectedAula(null);
-      setAssigning(false);
-    }
-  }, [open]);
-
   const handleClose = () => {
     if (assigning) return;
     onClose();
@@ -72,53 +56,60 @@ export default function AssignAulaDialog({
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
-      <DialogTitle>Asignar aula</DialogTitle>
-      <DialogContent>
-        <Stack spacing={2} mt={1}>
-          {loadingAulas ? (
-            <Skeleton variant="rounded" height={56} aria-label="Cargando aulas" />
-          ) : (
-            <Autocomplete
-              options={availableAulas}
-              loading={loadingAulas}
-              value={selectedAula}
-              onChange={(_, value) => setSelectedAula(value)}
-              getOptionLabel={(option) => `${option.codigo} - ${option.cohorte.postitulo.nombre}`}
-              isOptionEqualToValue={(option, value) => option.id === value.id}
-              noOptionsText={
-                loadingAulas ? "Cargando aulas..." : "No hay aulas disponibles para asignar"
-              }
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  label="Aula"
-                  placeholder="Buscar por codigo o nombre"
-                  required
-                  helperText={
-                    availableAulas.length === 0
-                      ? "No hay aulas disponibles para asignar"
-                      : "Selecciona el aula a asignar"
-                  }
-                />
-              )}
-              disabled={assigning}
-            />
-          )}
-        </Stack>
-      </DialogContent>
-      <DialogActions sx={{ my: 2 }}>
-        <Button variant="outlined" onClick={handleClose} disabled={assigning}>
-          Cancelar
-        </Button>
-        <Button
-          onClick={handleAssign}
-          variant="contained"
-          disabled={!selectedAula || assigning || loadingAulas || availableAulas.length === 0}
-        >
-          {assigning ? <CircularProgress size={16} color="inherit" /> : "Asignar"}
-        </Button>
-      </DialogActions>
-    </Dialog>
+    <FormDialog
+      open={open}
+      title="Asignar aula"
+      icon={<DialogIcon />}
+      description="Seleccioná el aula de destino."
+      busy={assigning}
+      dirty={!!selectedAula}
+      onClose={handleClose}
+      onExited={() => setSelectedAula(null)}
+      maxWidth="sm"
+      actions={
+        <>
+          <Button
+            onClick={handleAssign}
+            variant="contained"
+            disabled={!selectedAula || assigning || loadingAulas || availableAulas.length === 0}
+          >
+            {assigning ? <CircularProgress size={16} color="inherit" /> : "Asignar"}
+          </Button>
+        </>
+      }
+    >
+      <Stack spacing={2} mt={1}>
+        {loadingAulas ? (
+          <Skeleton variant="rounded" height={40} aria-label="Cargando aulas" />
+        ) : (
+          <Autocomplete
+            size="small"
+            options={availableAulas}
+            loading={loadingAulas}
+            value={selectedAula}
+            onChange={(_, value) => setSelectedAula(value)}
+            getOptionLabel={(option) => `${option.codigo} - ${option.cohorte.postitulo.nombre}`}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            noOptionsText={
+              loadingAulas ? "Cargando aulas..." : "No hay aulas disponibles para asignar"
+            }
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Aula"
+                placeholder="Buscar por codigo o nombre"
+                required
+                helperText={
+                  availableAulas.length === 0
+                    ? "No hay aulas disponibles para asignar"
+                    : "Selecciona el aula a asignar"
+                }
+              />
+            )}
+            disabled={assigning}
+          />
+        )}
+      </Stack>
+    </FormDialog>
   );
 }

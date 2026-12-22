@@ -1,4 +1,5 @@
 "use client";
+import PersonCell from "@/shared/components/ui/PersonCell";
 
 import { useRouter } from "next/navigation";
 import { DataGrid, GridColDef, GridPaginationModel, GridRenderCellParams } from "@mui/x-data-grid";
@@ -67,8 +68,9 @@ export default function InscripcionesTable({
   const columns: GridColDef<InscripcionListadoItem>[] = [
     {
       field: "apellidoNombre",
+      renderCell: ({ row }) => <PersonCell person={row} />,
       headerName: "Apellido y nombre",
-      minWidth: 220,
+      minWidth: 260,
       flex: 1.3,
       sortable: false,
       valueGetter: (_, row) => `${row.apellido}, ${row.nombre}`,
@@ -173,7 +175,7 @@ export default function InscripcionesTable({
     },
     {
       field: "documentacion",
-      headerName: "Documentacion",
+      headerName: "Documentación",
       minWidth: 180,
       flex: 1,
       sortable: false,
@@ -230,6 +232,8 @@ export default function InscripcionesTable({
   return (
     <Box sx={{ width: "100%" }}>
       <DataGrid
+        rowHeight={64}
+        initialState={{ columns: { columnVisibilityModel: { email: false } } }}
         rows={rows}
         columns={columns}
         getRowId={(row) => row.id}

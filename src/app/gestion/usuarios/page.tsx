@@ -1,7 +1,13 @@
 "use client";
+import PageHeader from "@/shared/components/ui/PageHeader";
+import DataTableCard from "@/shared/components/ui/DataTableCard";
+import FilterBar from "@/shared/components/ui/FilterBar";
+import SearchField from "@/shared/components/ui/SearchField";
+import PersonOutline from "@mui/icons-material/PersonOutline";
+import { normalizeSearch } from "@/shared/lib/normalizeSearch";
 
-import { useState } from "react";
-import { Box, Button, Stack, Typography } from "@mui/material";
+import { useMemo, useState } from "react";
+import { Button, Stack } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import ConfirmDeleteDialog from "@/shared/components/ui/ConfirmDeleteDialog";
 import { appToast } from "@/shared/lib/toast";
@@ -41,18 +47,75 @@ export default function UsuariosPage() {
     }
   };
 
+  const [search, setSearch] = useState("");
+  const filtered = useMemo(() => {
+    const query = normalizeSearch(search);
+    if (!query) return usuarios;
+    return usuarios.filter((usuario) =>
+      normalizeSearch(
+        [
+          usuario.nombre,
+          usuario.apellido,
+          usuario.dni,
+          usuario.email,
+          usuario.instituto?.nombre,
+        ].join(" ")
+      ).includes(query)
+    );
+  }, [usuarios, search]);
   return (
-    <Box p={3}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" mb={3}>
-        <Typography variant="h5" fontWeight={600}>
-          Usuarios
-        </Typography>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={handleCreate}>
-          Nuevo Usuario
-        </Button>
-      </Stack>
-
-      <UsuariosTable data={usuarios} loading={loading} onEdit={handleEdit} onDelete={handleDelete} />
+    <Stack spacing={2}>
+      <PageHeader
+        icon={<PersonOutline sx={{ fontSize: 28 }} />}
+        title="Usuarios"
+        description="Administrá las cuentas, los roles y los institutos asignados."
+        actions={
+          <Button
+            variant="contained"
+            disableElevation
+            sx={{ minHeight: 40 }}
+            startIcon={<AddIcon />}
+            onClick={handleCreate}
+          >
+            Crear usuario
+          </Button>
+        }
+      />
+      <DataTableCard
+        empty={
+          !loading &&
+          filtered.length === 0 && {
+            title: "Todavía no hay usuarios",
+            filtered: !!search,
+            action: { label: "Crear usuario", onClick: handleCreate },
+          }
+        }
+        filters={
+          <FilterBar
+            summary={
+              loading
+                ? "Cargando…"
+                : filtered.length === 1
+                  ? "1 usuario"
+                  : `${filtered.length} usuarios`
+            }
+            onReset={search ? () => setSearch("") : undefined}
+          >
+            <SearchField
+              placeholder="Buscar por nombre, DNI, correo o instituto"
+              value={search}
+              onChange={setSearch}
+            />
+          </FilterBar>
+        }
+      >
+        <UsuariosTable
+          data={filtered}
+          loading={loading}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
+        />
+      </DataTableCard>
       <UsuarioFormDialog
         open={openForm}
         onClose={() => setOpenForm(false)}
@@ -69,6 +132,6 @@ export default function UsuariosPage() {
         confirmLabel="Eliminar"
         confirmColor="error"
       />
-    </Box>
+    </Stack>
   );
 }

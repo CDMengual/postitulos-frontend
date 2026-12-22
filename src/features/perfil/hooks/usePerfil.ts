@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Aula } from "@/features/aulas/model/types";
 import { changePassword, listAssignedAulas, updateProfile } from "@/features/perfil/api";
 import { PasswordForm, ProfileForm } from "@/features/perfil/model/types";
@@ -14,7 +14,7 @@ interface UsePerfilOptions {
 }
 
 export function usePerfil({ user, userLoading, setUser }: UsePerfilOptions) {
-  const [openEdit, setOpenEdit] = useState(false);
+  const [openEdit, setEditVisible] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
   const [loadingAulas, setLoadingAulas] = useState(true);
@@ -32,8 +32,9 @@ export function usePerfil({ user, userLoading, setUser }: UsePerfilOptions) {
     confirmPassword: "",
   });
 
-  useEffect(() => {
-    if (userLoading || !user) return;
+  const setOpenEdit = (value: boolean) => {
+    setEditVisible(value);
+    if (!value || userLoading || !user) return;
 
     setEditForm({
       nombre: user.nombre ?? "",
@@ -42,24 +43,24 @@ export function usePerfil({ user, userLoading, setUser }: UsePerfilOptions) {
       email: user.email ?? "",
       celular: user.celular ?? "",
     });
-  }, [user, userLoading]);
-
-  const refreshAulas = useCallback(async () => {
-    try {
-      setLoadingAulas(true);
-      const nextAulas = await listAssignedAulas();
-      setAulasAsignadas(nextAulas);
-    } catch {
-      setAulasAsignadas([]);
-      appToast.error("No se pudieron cargar las aulas asignadas");
-    } finally {
-      setLoadingAulas(false);
-    }
-  }, []);
+  };
 
   useEffect(() => {
-    void refreshAulas();
-  }, [refreshAulas]);
+    let active = true;
+    listAssignedAulas()
+      .then((rows) => {
+        if (active) setAulasAsignadas(rows);
+      })
+      .catch(() => {
+        if (active) appToast.error("No se pudieron cargar las aulas asignadas");
+      })
+      .finally(() => {
+        if (active) setLoadingAulas(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const isProfilePristine = useMemo(() => {
     if (!user) return true;
@@ -77,9 +78,7 @@ export function usePerfil({ user, userLoading, setUser }: UsePerfilOptions) {
     setEditForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handlePasswordChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
+  const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setPasswordForm((prev) => ({ ...prev, [name]: value }));
   };

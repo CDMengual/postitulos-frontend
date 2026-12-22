@@ -1,16 +1,19 @@
 "use client";
 
+import DashboardOutlined from "@mui/icons-material/DashboardOutlined";
+import PageHeader from "@/shared/components/ui/PageHeader";
 import ContentLoading from "@/shared/components/ui/ContentLoading";
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Alert, Box, Button, Card, CardContent, Stack, Typography } from "@mui/material";
+import { Alert, Button, Card, CardContent, Stack, Typography } from "@mui/material";
 import { Refresh } from "@mui/icons-material";
 import {
   DashboardHistoricalFilter,
   DashboardSummaryCards,
   DashboardViewHeader,
   DashboardContent,
+  createEmptyResumen,
   deriveDashboardView,
   sortDashboardPostitulos,
   DashboardTabValue,
@@ -32,7 +35,13 @@ export default function GestionIndex() {
   );
 }
 
-function DashboardPage({ dashboardDemo, exitDemo }: { dashboardDemo: boolean; exitDemo: () => void }) {
+function DashboardPage({
+  dashboardDemo,
+  exitDemo,
+}: {
+  dashboardDemo: boolean;
+  exitDemo: () => void;
+}) {
   const router = useRouter();
   const { user, loading: userLoading } = useUserContext();
   const currentYear = new Date().getFullYear();
@@ -58,8 +67,7 @@ function DashboardPage({ dashboardDemo, exitDemo }: { dashboardDemo: boolean; ex
   }, [activeTab, dashboard, selectedHistoricalYear]);
 
   const summaryMetrics = useMemo(() => {
-    if (!currentView) return [];
-    return getSummaryMetrics(activeTab, currentView.resumen);
+    return getSummaryMetrics(activeTab, currentView?.resumen ?? createEmptyResumen());
   }, [activeTab, currentView]);
 
   const sortedPostitulos = useMemo(() => {
@@ -74,47 +82,37 @@ function DashboardPage({ dashboardDemo, exitDemo }: { dashboardDemo: boolean; ex
     summaryMetrics.every((metric) => metric.value === 0) &&
     currentView.porPostitulo.length === 0;
 
-  if (userLoading || (loading && !dashboard && !error)) {
-    return <ContentLoading variant="dashboard" />;
-  }
+  const initialLoading = userLoading || (loading && !dashboard && !error);
 
   return (
-    <Stack spacing={3}>
-      <Stack
-        direction={{ xs: "column", md: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", md: "center" }}
-        spacing={2}
-      >
-        <Box>
-          <Typography variant="h4" sx={{ fontWeight: 700 }}>
-            Dashboard
-          </Typography>
-        </Box>
-
-        <Button
-          variant="outlined"
-          startIcon={<Refresh />}
-          onClick={() => {
-            loadDashboard().catch(() => {
-              appToast.error("No se pudo actualizar el dashboard.");
-            });
-          }}
-          disabled={loading}
-        >
-          Actualizar
-        </Button>
-      </Stack>
+    <Stack spacing={2}>
+      <PageHeader
+        icon={<DashboardOutlined sx={{ fontSize: 28 }} />}
+        title="Dashboard"
+        description="Consultá los indicadores de inscripción y cursada por período."
+        actions={
+          <Button
+            variant="contained"
+            disableElevation
+            sx={{ minHeight: 40 }}
+            startIcon={<Refresh />}
+            onClick={() => {
+              loadDashboard().catch(() => {
+                appToast.error("No se pudo actualizar el dashboard.");
+              });
+            }}
+            disabled={loading}
+          >
+            Actualizar
+          </Button>
+        }
+      />
 
       {dashboardDemo && (
         <Alert
           severity="warning"
           action={
-            <Button
-              color="inherit"
-              size="small"
-              onClick={exitDemo}
-            >
+            <Button color="inherit" size="small" onClick={exitDemo}>
               Salir de la demo
             </Button>
           }
@@ -148,7 +146,10 @@ function DashboardPage({ dashboardDemo, exitDemo }: { dashboardDemo: boolean; ex
         onChangeHistoricalYear={setSelectedHistoricalYear}
       />
 
-      {dashboard ? <DashboardSummaryCards metrics={summaryMetrics} /> : null}
+      {(dashboard || initialLoading) && (
+        <DashboardSummaryCards metrics={summaryMetrics} loading={initialLoading} />
+      )}
+      {initialLoading && <ContentLoading variant="charts" label="Cargando gráficos" />}
 
       {isEmpty ? (
         <Card>

@@ -1,10 +1,8 @@
 "use client";
 
+import FormDialog from "@/shared/components/ui/FormDialog";
+import DialogIcon from "@mui/icons-material/ClassOutlined";
 import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   Button,
   Stack,
   TextField,
@@ -112,181 +110,206 @@ export default function AulaFormDialog({ open, onClose, onSaved }: Props) {
   );
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-      <DialogTitle>Gestion de aulas</DialogTitle>
-
+    <FormDialog
+      open={open}
+      title="Gestión de aulas"
+      icon={<DialogIcon />}
+      description="Creá un aula o distribuí varias entre referentes."
+      busy={loading}
+      dirty={
+        !!(
+          form.cohorteId ||
+          form.referenteId ||
+          massive.cohorteId ||
+          massive.total !== 1 ||
+          massive.distribucion.length
+        )
+      }
+      onClose={onClose}
+      onExited={() => {
+        setTab("individual");
+        setForm({ cohorteId: "", referenteId: "" });
+        setMassive({ cohorteId: "", total: 1, distribucion: [] });
+        setSuccessMessage(null);
+      }}
+      maxWidth="md"
+      actions={
+        <>
+          {tab === "individual" ? (
+            <Button
+              loading={loading}
+              variant="contained"
+              onClick={handleCreateIndividual}
+              disabled={loading}
+            >
+              Crear aula
+            </Button>
+          ) : (
+            <Button
+              variant="contained"
+              disabled={
+                loading ||
+                !massive.cohorteId ||
+                massive.distribucion.some((item) => !item.referenteId || item.cantidad <= 0) ||
+                totalAsignado !== massive.total
+              }
+              onClick={handleCreateMassive}
+            >
+              Crear aulas
+            </Button>
+          )}
+        </>
+      }
+    >
       <Box>
-        <Tabs value={tab} onChange={handleTabChange} sx={{ ml: 1 }}>
+        <Tabs variant="scrollable" value={tab} onChange={handleTabChange} sx={{ ml: 1 }}>
           <Tab label="Crear aula" value="individual" />
           <Tab label="Creacion masiva" value="masivo" />
         </Tabs>
       </Box>
 
-      <DialogContent>
-        <Stack spacing={3} mt={2}>
-          {tab === "individual" && (
-            <>
-              <TextField
-                select
-                label="Cohorte"
-                value={form.cohorteId}
-                onChange={(event) =>
-                  setForm((prev) => ({ ...prev, cohorteId: event.target.value }))
-                }
-                fullWidth
-              >
-                <MenuItem value="" disabled>
-                  Seleccionar cohorte
+      <Stack spacing={3} mt={2}>
+        {tab === "individual" && (
+          <>
+            <TextField
+              select
+              label="Cohorte"
+              value={form.cohorteId}
+              onChange={(event) => setForm((prev) => ({ ...prev, cohorteId: event.target.value }))}
+              fullWidth
+            >
+              <MenuItem value="" disabled>
+                Seleccionar cohorte
+              </MenuItem>
+              {cohortes.map((cohorte) => (
+                <MenuItem key={cohorte.id} value={cohorte.id}>
+                  {cohorte.nombre} - {cohorte.postitulo?.nombre}
                 </MenuItem>
-                {cohortes.map((cohorte) => (
-                  <MenuItem key={cohorte.id} value={cohorte.id}>
-                    {cohorte.nombre} - {cohorte.postitulo?.nombre}
-                  </MenuItem>
-                ))}
-              </TextField>
+              ))}
+            </TextField>
 
-              {user?.rol === "ADMIN" && (
-                <Autocomplete
-                  options={referentes}
-                  getOptionLabel={(option) =>
-                    `${option.nombre} ${option.apellido} - ${option.instituto?.nombre ?? "Sin instituto"}`
-                  }
-                  value={
-                    referentes.find((referente) => referente.id === Number(form.referenteId)) || null
-                  }
-                  onChange={(_, value) =>
-                    setForm((prev) => ({ ...prev, referenteId: value ? value.id : "" }))
-                  }
-                  renderInput={(params) => <TextField {...params} label="Referente" fullWidth />}
-                />
-              )}
-            </>
-          )}
-
-          {tab === "masivo" && (
-            <>
-              <TextField
-                select
-                label="Cohorte"
-                value={massive.cohorteId}
-                onChange={(event) =>
-                  setMassive((prev) => ({ ...prev, cohorteId: event.target.value }))
+            {user?.rol === "ADMIN" && (
+              <Autocomplete
+                options={referentes}
+                getOptionLabel={(option) =>
+                  `${option.nombre} ${option.apellido} - ${option.instituto?.nombre ?? "Sin instituto"}`
                 }
-                fullWidth
-              >
-                <MenuItem value="" disabled>
-                  Seleccionar cohorte
-                </MenuItem>
-                {cohortes.map((cohorte) => (
-                  <MenuItem key={cohorte.id} value={cohorte.id}>
-                    {cohorte.nombre} - {cohorte.postitulo?.nombre}
-                  </MenuItem>
-                ))}
-              </TextField>
-
-              <TextField
-                label="Cantidad total de aulas"
-                type="number"
-                value={massive.total}
-                onChange={(event) =>
-                  setMassive((prev) => ({ ...prev, total: Number(event.target.value) }))
+                value={
+                  referentes.find((referente) => referente.id === Number(form.referenteId)) || null
                 }
-                inputProps={{ min: 1 }}
+                onChange={(_, value) =>
+                  setForm((prev) => ({ ...prev, referenteId: value ? value.id : "" }))
+                }
+                renderInput={(params) => <TextField {...params} label="Referente" fullWidth />}
               />
+            )}
+          </>
+        )}
 
-              <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
-                <Stack spacing={1.5}>
-                  {massive.distribucion.map((item, index) => (
-                    <Stack key={index} direction="row" alignItems="center" spacing={2}>
-                      <Autocomplete
-                        options={referentes}
-                        sx={{ flex: 1 }}
-                        getOptionLabel={(option) =>
-                          `${option.nombre} ${option.apellido} - ${option.instituto?.nombre ?? "Sin instituto"}`
-                        }
-                        value={
-                          referentes.find((referente) => referente.id === Number(item.referenteId)) || null
-                        }
-                        onChange={(_, value) =>
-                          setMassive((prev) => ({
-                            ...prev,
-                            distribucion: prev.distribucion.map((row, rowIndex) =>
-                              rowIndex === index ? { ...row, referenteId: value ? value.id : "" } : row
-                            ),
-                          }))
-                        }
-                        renderInput={(params) => <TextField {...params} label="Referente" />}
-                      />
-                      <TextField
-                        type="number"
-                        label="Cantidad"
-                        value={item.cantidad}
-                        onChange={(event) =>
-                          setMassive((prev) => ({
-                            ...prev,
-                            distribucion: prev.distribucion.map((row, rowIndex) =>
-                              rowIndex === index ? { ...row, cantidad: Number(event.target.value) } : row
-                            ),
-                          }))
-                        }
-                        sx={{ width: 120 }}
-                        inputProps={{ min: 1 }}
-                      />
-                      <IconButton color="error" onClick={() => handleRemoveReferente(index)}>
-                        <DeleteIcon />
-                      </IconButton>
-                    </Stack>
-                  ))}
-                </Stack>
+        {tab === "masivo" && (
+          <>
+            <TextField
+              select
+              label="Cohorte"
+              value={massive.cohorteId}
+              onChange={(event) =>
+                setMassive((prev) => ({ ...prev, cohorteId: event.target.value }))
+              }
+              fullWidth
+            >
+              <MenuItem value="" disabled>
+                Seleccionar cohorte
+              </MenuItem>
+              {cohortes.map((cohorte) => (
+                <MenuItem key={cohorte.id} value={cohorte.id}>
+                  {cohorte.nombre} - {cohorte.postitulo?.nombre}
+                </MenuItem>
+              ))}
+            </TextField>
 
-                <Button startIcon={<AddIcon />} onClick={handleAddReferente} sx={{ mt: 2 }}>
-                  Agregar referente
-                </Button>
+            <TextField
+              label="Cantidad total de aulas"
+              type="number"
+              value={massive.total}
+              onChange={(event) =>
+                setMassive((prev) => ({ ...prev, total: Number(event.target.value) }))
+              }
+              inputProps={{ min: 1 }}
+            />
 
-                <Typography variant="body2" color="text.secondary" mt={2}>
-                  Total asignado: <b>{totalAsignado}</b> / {massive.total}
-                </Typography>
+            <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
+              <Stack spacing={1.5}>
+                {massive.distribucion.map((item, index) => (
+                  <Stack key={index} direction="row" alignItems="center" spacing={2}>
+                    <Autocomplete
+                      options={referentes}
+                      sx={{ flex: 1 }}
+                      getOptionLabel={(option) =>
+                        `${option.nombre} ${option.apellido} - ${option.instituto?.nombre ?? "Sin instituto"}`
+                      }
+                      value={
+                        referentes.find((referente) => referente.id === Number(item.referenteId)) ||
+                        null
+                      }
+                      onChange={(_, value) =>
+                        setMassive((prev) => ({
+                          ...prev,
+                          distribucion: prev.distribucion.map((row, rowIndex) =>
+                            rowIndex === index
+                              ? { ...row, referenteId: value ? value.id : "" }
+                              : row
+                          ),
+                        }))
+                      }
+                      renderInput={(params) => <TextField {...params} label="Referente" />}
+                    />
+                    <TextField
+                      type="number"
+                      label="Cantidad"
+                      value={item.cantidad}
+                      onChange={(event) =>
+                        setMassive((prev) => ({
+                          ...prev,
+                          distribucion: prev.distribucion.map((row, rowIndex) =>
+                            rowIndex === index
+                              ? { ...row, cantidad: Number(event.target.value) }
+                              : row
+                          ),
+                        }))
+                      }
+                      sx={{ width: 120 }}
+                      inputProps={{ min: 1 }}
+                    />
+                    <IconButton color="error" onClick={() => handleRemoveReferente(index)}>
+                      <DeleteIcon />
+                    </IconButton>
+                  </Stack>
+                ))}
+              </Stack>
 
-                {totalAsignado !== massive.total && (
-                  <Alert severity="warning" sx={{ mt: 1 }}>
-                    La suma de aulas asignadas no coincide con el total.
-                  </Alert>
-                )}
-              </Paper>
+              <Button startIcon={<AddIcon />} onClick={handleAddReferente} sx={{ mt: 2 }}>
+                Agregar referente
+              </Button>
 
-              {successMessage && (
-                <Alert severity="success" sx={{ mt: 2 }}>
-                  {successMessage}
+              <Typography variant="body2" color="text.secondary" mt={2}>
+                Total asignado: <b>{totalAsignado}</b> / {massive.total}
+              </Typography>
+
+              {totalAsignado !== massive.total && (
+                <Alert severity="warning" sx={{ mt: 1 }}>
+                  La suma de aulas asignadas no coincide con el total.
                 </Alert>
               )}
-            </>
-          )}
-        </Stack>
-      </DialogContent>
+            </Paper>
 
-      <DialogActions sx={{ my: 2 }}>
-        <Button variant="outlined" onClick={onClose}>
-          Cancelar
-        </Button>
-        {tab === "individual" ? (
-          <Button variant="contained" onClick={handleCreateIndividual} disabled={loading}>
-            Crear aula
-          </Button>
-        ) : (
-          <Button
-            variant="contained"
-            disabled={
-              loading ||
-              !massive.cohorteId ||
-              massive.distribucion.some((item) => !item.referenteId || item.cantidad <= 0) ||
-              totalAsignado !== massive.total
-            }
-            onClick={handleCreateMassive}
-          >
-            Crear aulas
-          </Button>
+            {successMessage && (
+              <Alert severity="success" sx={{ mt: 2 }}>
+                {successMessage}
+              </Alert>
+            )}
+          </>
         )}
-      </DialogActions>
-    </Dialog>
+      </Stack>
+    </FormDialog>
   );
 }

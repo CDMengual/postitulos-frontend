@@ -1,16 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  TextField,
-  Stack,
-  CircularProgress,
-} from "@mui/material";
+import Typography from "@mui/material/Typography";
+import { useFormDraft } from "@/shared/hooks/useFormDraft";
+import FormDialog from "@/shared/components/ui/FormDialog";
+import DialogIcon from "@mui/icons-material/PersonOutline";
+import { useState } from "react";
+import { Button, TextField, Stack, CircularProgress } from "@mui/material";
 import { saveCursante } from "@/features/cursantes/api";
 import { Cursante, CursanteFormData } from "@/features/cursantes/model/types";
 import { appToast } from "@/shared/lib/toast";
@@ -32,26 +27,18 @@ const INITIAL_FORM: CursanteFormData = {
 };
 
 export default function CursanteFormDialog({ open, onClose, onSaved, cursante }: Props) {
-  const [form, setForm] = useState<CursanteFormData>(INITIAL_FORM);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-
-    if (cursante) {
-      setForm({
+  const original: CursanteFormData = cursante
+    ? {
         nombre: cursante.nombre ?? "",
         apellido: cursante.apellido ?? "",
         dni: cursante.dni ?? "",
         email: cursante.email ?? "",
         celular: cursante.celular ?? "",
         titulo: cursante.titulo ?? "",
-      });
-      return;
-    }
-
-    setForm(INITIAL_FORM);
-  }, [open, cursante]);
+      }
+    : INITIAL_FORM;
+  const { form, setForm, dirty, reset } = useFormDraft(original);
+  const [loading, setLoading] = useState(false);
 
   const isFormValid =
     form.nombre.trim().length > 0 &&
@@ -61,7 +48,6 @@ export default function CursanteFormDialog({ open, onClose, onSaved, cursante }:
     form.celular.trim().length > 0;
 
   const handleClose = () => {
-    setForm(INITIAL_FORM);
     onClose();
   };
 
@@ -76,7 +62,9 @@ export default function CursanteFormDialog({ open, onClose, onSaved, cursante }:
     try {
       setLoading(true);
       await saveCursante(form, cursante);
-      appToast.success(cursante?.id ? "Cursante actualizado con exito" : "Cursante creado con exito");
+      appToast.success(
+        cursante?.id ? "Cursante actualizado con exito" : "Cursante creado con exito"
+      );
       onSaved();
       handleClose();
     } catch {
@@ -87,26 +75,81 @@ export default function CursanteFormDialog({ open, onClose, onSaved, cursante }:
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
-      <DialogTitle>{cursante ? "Editar cursante" : "Nuevo cursante"}</DialogTitle>
-      <DialogContent>
-        <Stack spacing={2} mt={1}>
-          <TextField required fullWidth label="Nombre" name="nombre" value={form.nombre} onChange={handleChange} />
-          <TextField required fullWidth label="Apellido" name="apellido" value={form.apellido} onChange={handleChange} />
-          <TextField required fullWidth label="DNI" name="dni" value={form.dni} onChange={handleChange} />
-          <TextField required fullWidth label="Email" name="email" value={form.email} onChange={handleChange} />
-          <TextField required fullWidth label="Celular" name="celular" value={form.celular} onChange={handleChange} />
-          <TextField fullWidth label="Titulo" name="titulo" value={form.titulo} onChange={handleChange} />
-        </Stack>
-      </DialogContent>
-      <DialogActions sx={{ my: 2 }}>
-        <Button variant="outlined" onClick={handleClose}>
-          Cancelar
-        </Button>
-        <Button onClick={handleSubmit} variant="contained" disabled={loading || !isFormValid}>
-          {loading ? <CircularProgress size={16} color="inherit" /> : cursante ? "Guardar cambios" : "Crear cursante"}
-        </Button>
-      </DialogActions>
-    </Dialog>
+    <FormDialog
+      open={open}
+      title={cursante ? "Editar cursante" : "Nuevo cursante"}
+      icon={<DialogIcon />}
+      description="Completá los datos personales y de contacto."
+      busy={loading}
+      dirty={dirty}
+      onClose={handleClose}
+      onExited={reset}
+      maxWidth="sm"
+      actions={
+        <>
+          <Button onClick={handleSubmit} variant="contained" disabled={loading || !isFormValid}>
+            {loading ? (
+              <CircularProgress size={16} color="inherit" />
+            ) : cursante ? (
+              "Guardar cambios"
+            ) : (
+              "Crear cursante"
+            )}
+          </Button>
+        </>
+      }
+    >
+      <Stack spacing={2} mt={1}>
+        <Typography variant="subtitle2">Datos personales</Typography>
+        <TextField
+          required
+          fullWidth
+          label="Nombre"
+          name="nombre"
+          value={form.nombre}
+          onChange={handleChange}
+        />
+        <TextField
+          required
+          fullWidth
+          label="Apellido"
+          name="apellido"
+          value={form.apellido}
+          onChange={handleChange}
+        />
+        <TextField
+          required
+          fullWidth
+          label="DNI"
+          name="dni"
+          value={form.dni}
+          onChange={handleChange}
+        />
+        <Typography variant="subtitle2">Contacto</Typography>
+        <TextField
+          required
+          fullWidth
+          label="Email"
+          name="email"
+          value={form.email}
+          onChange={handleChange}
+        />
+        <TextField
+          required
+          fullWidth
+          label="Celular"
+          name="celular"
+          value={form.celular}
+          onChange={handleChange}
+        />
+        <TextField
+          fullWidth
+          label="Título"
+          name="titulo"
+          value={form.titulo}
+          onChange={handleChange}
+        />
+      </Stack>
+    </FormDialog>
   );
 }

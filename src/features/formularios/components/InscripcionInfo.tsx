@@ -1,9 +1,12 @@
 "use client";
 
+import { panelStyle } from "@/shared/theme/gestion";
 import { useId, type ReactNode } from "react";
 import { Box, Divider, Paper, Stack, Typography } from "@mui/material";
 import type { Postitulo } from "@/features/postitulos/model/types";
-import PostituloDocuments from "@/features/postitulos/components/PostituloDocuments";
+import PostituloDocuments, {
+  documentItems,
+} from "@/features/postitulos/components/PostituloDocuments";
 import { formatDate } from "@/shared/lib/date";
 
 interface Props {
@@ -61,10 +64,10 @@ export default function InscripcionInfo({
   const titulo = postitulo?.tipos?.[0]?.titulo || postitulo?.nombre;
 
   return (
-    <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 4 }, borderRadius: 3, mb: 4 }}>
+    <Paper variant="outlined" sx={{ ...panelStyle, p: { xs: 2.5, sm: 4 }, mb: 4 }}>
       <Stack spacing={{ xs: 3, sm: 4 }} divider={<Divider />}>
         <Box component="header">
-          <Typography component="h2" variant="h5" fontWeight={700} color="primary.dark" mb={1}>
+          <Typography component="h2" variant="h5" fontWeight={700} color="text.primary" mb={1}>
             Preinscripción
           </Typography>
           <Typography color="text.secondary" sx={{ lineHeight: 1.8 }}>
@@ -134,9 +137,11 @@ export default function InscripcionInfo({
           </Section>
         )}
 
-        <Section title="Documentos del postítulo">
-          <PostituloDocuments postitulo={postitulo} showHeading={false} outlined={false} />
-        </Section>
+        {documentItems(postitulo).length > 0 && (
+          <Section title="Documentos del postítulo">
+            <PostituloDocuments postitulo={postitulo} showHeading={false} outlined={false} />
+          </Section>
+        )}
 
         {periodo && (
           <Section title="Período de inscripción">

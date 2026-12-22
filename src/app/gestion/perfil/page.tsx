@@ -1,10 +1,12 @@
 "use client";
 
+import AccountCircleOutlined from "@mui/icons-material/AccountCircleOutlined";
+import PageHeader from "@/shared/components/ui/PageHeader";
 import ContentLoading from "@/shared/components/ui/ContentLoading";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card, CardContent, Container, Divider, Stack, Tab, Tabs } from "@mui/material";
+import { Card, CardContent, Divider, Stack, Tab, Tabs } from "@mui/material";
 import { useUserContext } from "@/shared/components/providers/UserProvider";
 import {
   AssignedAulasTab,
@@ -52,8 +54,13 @@ export default function PerfilPage() {
   if (!user) return null;
 
   return (
-    <Container maxWidth="xl" sx={{ py: 4 }}>
-      <Stack direction={{ xs: "column", lg: "row" }} spacing={3} alignItems="stretch">
+    <Stack spacing={2}>
+      <PageHeader
+        icon={<AccountCircleOutlined sx={{ fontSize: 28 }} />}
+        title="Mi perfil"
+        description="Gestioná tus datos personales y la seguridad de tu cuenta."
+      />
+      <Stack direction={{ xs: "column", lg: "row" }} spacing={2} alignItems="stretch">
         <ProfileSummaryCard user={user} onEdit={() => setOpenEdit(true)} />
 
         <Card variant="hoverable" sx={{ flex: 1 }}>
@@ -92,6 +99,6 @@ export default function PerfilPage() {
         onChange={handleEditChange}
         onSubmit={handleSaveProfile}
       />
-    </Container>
+    </Stack>
   );
 }

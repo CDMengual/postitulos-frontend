@@ -1,6 +1,8 @@
 "use client";
 
 import { Button, Card, CardContent, Chip, Divider, Stack, Typography } from "@mui/material";
+import Pill from "@/shared/components/ui/Pill";
+import { getRolMeta } from "@/constants/pillColor";
 import EditIcon from "@mui/icons-material/Edit";
 import { User } from "@/features/usuarios/model/types";
 
@@ -27,7 +29,7 @@ export default function ProfileSummaryCard({ user, onEdit }: Props) {
           </Stack>
 
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap justifyContent="center">
-            <Chip label={user.rol} color="primary" size="small" />
+            <Pill {...getRolMeta(user.rol)} />
             {user.instituto?.nombre && (
               <Chip label={user.instituto.nombre} variant="outlined" size="small" />
             )}

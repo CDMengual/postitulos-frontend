@@ -60,33 +60,8 @@ export default function PostituloDocuments({
   showHeading?: boolean;
   outlined?: boolean;
 }) {
-  const items = [
-    {
-      label: "Resolución",
-      identifier: postitulo?.resolucionNumero,
-      url: postitulo?.resolucion,
-      fallback: "Ver resolución",
-    },
-    {
-      label: "Resolución de puntaje",
-      identifier: postitulo?.resolucionPuntajeNumero,
-      url: postitulo?.resolucionPuntaje,
-      fallback: "Ver resolución de puntaje",
-    },
-    {
-      label: "Dictamen",
-      identifier: postitulo?.dictamenNumero?.trim()
-        ? "Dictamen N.º " + postitulo.dictamenNumero.trim()
-        : null,
-      url: postitulo?.dictamen,
-      fallback: "Ver dictamen",
-    },
-    {
-      label: "Programa",
-      url: postitulo?.programa || postitulo?.planEstudios,
-      fallback: "Ver programa",
-    },
-  ];
+  const items = documentItems(postitulo);
+  if (!items.length) return null;
   return (
     <Box>
       {showHeading && (
@@ -123,4 +98,33 @@ export default function PostituloDocuments({
       </Box>
     </Box>
   );
+}
+export function documentItems(postitulo?: Documents | null) {
+  return [
+    {
+      label: "Resolución",
+      identifier: postitulo?.resolucionNumero,
+      url: postitulo?.resolucion,
+      fallback: "Ver resolución",
+    },
+    {
+      label: "Resolución de puntaje",
+      identifier: postitulo?.resolucionPuntajeNumero,
+      url: postitulo?.resolucionPuntaje,
+      fallback: "Ver resolución de puntaje",
+    },
+    {
+      label: "Dictamen",
+      identifier: postitulo?.dictamenNumero?.trim()
+        ? "Dictamen N.º " + postitulo.dictamenNumero.trim()
+        : null,
+      url: postitulo?.dictamen,
+      fallback: "Ver dictamen",
+    },
+    {
+      label: "Programa",
+      url: getHttpDocumentUrl(postitulo?.programa) || postitulo?.planEstudios,
+      fallback: "Ver programa",
+    },
+  ].filter((item) => item.identifier?.trim() || getHttpDocumentUrl(item.url));
 }

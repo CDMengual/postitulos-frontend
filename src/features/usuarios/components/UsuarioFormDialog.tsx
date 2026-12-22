@@ -1,16 +1,10 @@
 "use client";
 
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  TextField,
-  Stack,
-  MenuItem,
-  CircularProgress,
-} from "@mui/material";
+import Typography from "@mui/material/Typography";
+import { useFormDraft } from "@/shared/hooks/useFormDraft";
+import FormDialog from "@/shared/components/ui/FormDialog";
+import DialogIcon from "@mui/icons-material/PersonOutline";
+import { Button, TextField, Stack, MenuItem, CircularProgress } from "@mui/material";
 import { useEffect, useState } from "react";
 import { appToast } from "@/shared/lib/toast";
 import { createUsuario, listInstitutos, updateUsuario } from "@/features/usuarios/api";
@@ -35,8 +29,20 @@ const INITIAL_FORM: UsuarioFormData = {
 };
 
 export default function UsuarioFormDialog({ open, onClose, onSaved, user }: Props) {
-  const [form, setForm] = useState<UsuarioFormData>(INITIAL_FORM);
   const [institutos, setInstitutos] = useState<UsuarioFormInstitutoOption[]>([]);
+  const original: UsuarioFormData = user
+    ? {
+        nombre: user.nombre,
+        apellido: user.apellido,
+        dni: user.dni,
+        email: user.email,
+        celular: user.celular ?? "",
+        rol: user.rol,
+        password: "",
+        institutoId: user.institutoId ?? null,
+      }
+    : INITIAL_FORM;
+  const { form, setForm, dirty, reset } = useFormDraft(original);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -53,24 +59,6 @@ export default function UsuarioFormDialog({ open, onClose, onSaved, user }: Prop
 
     void fetchInstitutos();
   }, [open]);
-
-  useEffect(() => {
-    if (user) {
-      setForm({
-        nombre: user.nombre,
-        apellido: user.apellido,
-        dni: user.dni,
-        email: user.email,
-        celular: user.celular ?? "",
-        rol: user.rol,
-        password: "",
-        institutoId: user.institutoId ?? null,
-      });
-      return;
-    }
-
-    setForm(INITIAL_FORM);
-  }, [user, open]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -92,7 +80,6 @@ export default function UsuarioFormDialog({ open, onClose, onSaved, user }: Prop
     (user ? true : (form.password ?? "").trim().length > 0);
 
   const handleClose = () => {
-    setForm(INITIAL_FORM);
     onClose();
   };
 
@@ -120,48 +107,113 @@ export default function UsuarioFormDialog({ open, onClose, onSaved, user }: Prop
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
-      <DialogTitle>{user ? "Editar Usuario" : "Nuevo Usuario"}</DialogTitle>
-      <DialogContent>
-        <Stack spacing={2} mt={1}>
-          <TextField label="Nombre" name="nombre" value={form.nombre} onChange={handleChange} fullWidth required />
-          <TextField label="Apellido" name="apellido" value={form.apellido} onChange={handleChange} fullWidth required />
-          <TextField label="DNI" name="dni" value={form.dni} onChange={handleChange} fullWidth required />
-          <TextField label="Email" name="email" type="email" value={form.email} onChange={handleChange} fullWidth required />
-          <TextField label="Celular" name="celular" value={form.celular} onChange={handleChange} fullWidth required />
-          <TextField select label="Rol" name="rol" value={form.rol} onChange={handleChange} fullWidth required>
-            <MenuItem value="ADMIN">Admin</MenuItem>
-            <MenuItem value="REFERENTE">Referente</MenuItem>
-          </TextField>
-          <TextField select label="Instituto" name="institutoId" value={form.institutoId ?? ""} onChange={handleChange} fullWidth>
-            <MenuItem value="">Sin asignar</MenuItem>
-            {institutos.map((instituto) => (
-              <MenuItem key={instituto.id} value={instituto.id}>
-                {instituto.nombre}
-              </MenuItem>
-            ))}
-          </TextField>
-          {!user ? (
-            <TextField
-              label="Contraseña"
-              name="password"
-              type="password"
-              value={form.password}
-              onChange={handleChange}
-              fullWidth
-              required
-            />
-          ) : null}
-        </Stack>
-      </DialogContent>
-      <DialogActions sx={{ my: 2 }}>
-        <Button variant="outlined" onClick={handleClose}>
-          Cancelar
-        </Button>
-        <Button onClick={handleSubmit} variant="contained" disabled={loading || !isFormValid}>
-          {loading ? <CircularProgress size={16} color="inherit" /> : user ? "Guardar cambios" : "Crear usuario"}
-        </Button>
-      </DialogActions>
-    </Dialog>
+    <FormDialog
+      open={open}
+      title={user ? "Editar Usuario" : "Nuevo Usuario"}
+      icon={<DialogIcon />}
+      description="Completá los datos personales y definí los permisos de acceso."
+      busy={loading}
+      dirty={dirty}
+      onClose={handleClose}
+      onExited={reset}
+      maxWidth="sm"
+      actions={
+        <>
+          <Button onClick={handleSubmit} variant="contained" disabled={loading || !isFormValid}>
+            {loading ? (
+              <CircularProgress size={16} color="inherit" />
+            ) : user ? (
+              "Guardar cambios"
+            ) : (
+              "Crear usuario"
+            )}
+          </Button>
+        </>
+      }
+    >
+      <Stack spacing={2} mt={1}>
+        <Typography variant="subtitle2">Datos personales</Typography>
+        <TextField
+          label="Nombre"
+          name="nombre"
+          value={form.nombre}
+          onChange={handleChange}
+          fullWidth
+          required
+        />
+        <TextField
+          label="Apellido"
+          name="apellido"
+          value={form.apellido}
+          onChange={handleChange}
+          fullWidth
+          required
+        />
+        <TextField
+          label="DNI"
+          name="dni"
+          value={form.dni}
+          onChange={handleChange}
+          fullWidth
+          required
+        />
+        <Typography variant="subtitle2">Contacto</Typography>
+        <TextField
+          label="Email"
+          name="email"
+          type="email"
+          value={form.email}
+          onChange={handleChange}
+          fullWidth
+          required
+        />
+        <TextField
+          label="Celular"
+          name="celular"
+          value={form.celular}
+          onChange={handleChange}
+          fullWidth
+          required
+        />
+        <TextField
+          select
+          label="Rol"
+          name="rol"
+          value={form.rol}
+          onChange={handleChange}
+          fullWidth
+          required
+        >
+          <MenuItem value="ADMIN">Admin</MenuItem>
+          <MenuItem value="REFERENTE">Referente</MenuItem>
+        </TextField>
+        <TextField
+          select
+          label="Instituto"
+          name="institutoId"
+          value={form.institutoId ?? ""}
+          onChange={handleChange}
+          fullWidth
+        >
+          <MenuItem value="">Sin asignar</MenuItem>
+          {institutos.map((instituto) => (
+            <MenuItem key={instituto.id} value={instituto.id}>
+              {instituto.nombre}
+            </MenuItem>
+          ))}
+        </TextField>
+        {!user ? (
+          <TextField
+            label="Contraseña"
+            name="password"
+            type="password"
+            value={form.password}
+            onChange={handleChange}
+            fullWidth
+            required
+          />
+        ) : null}
+      </Stack>
+    </FormDialog>
   );
 }

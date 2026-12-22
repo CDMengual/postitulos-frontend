@@ -1,8 +1,9 @@
 "use client";
 
+import DetailHeader from "@/shared/components/ui/DetailHeader";
 import ContentLoading from "@/shared/components/ui/ContentLoading";
 import { useParams } from "next/navigation";
-import { Box, Container, Stack, Typography } from "@mui/material";
+import { Stack } from "@mui/material";
 import { FormularioInfoCard, FormularioPreview, useFormularioDetail } from "@/features/formularios";
 
 export default function FormularioDetailPage() {
@@ -14,15 +15,10 @@ export default function FormularioDetailPage() {
   if (!formulario) return null;
 
   return (
-    <Container maxWidth="md" sx={{ py: 6 }}>
-      <Stack alignItems="center" spacing={2} mb={4}>
-        <Box component="img" src="/assets/logos/banner_pba.svg" alt="Logo" sx={{ height: 100 }} />
-        <Typography variant="h4" fontWeight={600}>
-          {formulario.nombre}
-        </Typography>
-      </Stack>
+    <Stack spacing={2}>
+      <DetailHeader section="formularios" title={formulario.nombre} />
       <FormularioInfoCard formulario={formulario} />
       <FormularioPreview formulario={formulario} />
-    </Container>
+    </Stack>
   );
 }

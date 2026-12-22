@@ -1,5 +1,6 @@
 "use client";
 
+import DetailHeader from "@/shared/components/ui/DetailHeader";
 import ContentLoading from "@/shared/components/ui/ContentLoading";
 
 import { useEffect, useState } from "react";
@@ -15,7 +16,6 @@ import {
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import AddIcon from "@mui/icons-material/Add";
-import BackButton from "@/shared/components/ui/BackButton";
 import Pill from "@/shared/components/ui/Pill";
 import { AssignAulaDialog, useCursanteDetail } from "@/features/cursantes";
 import {
@@ -56,23 +56,30 @@ export default function CursanteDetailPage() {
 
   return (
     <>
-      <BackButton backUrl="/gestion/cursantes" />
-      <Box px={3} py={2}>
-        <Stack direction="row" justifyContent="flex-end" mb={2}>
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => setOpenAssign(true)}
-            disabled={!puedeAsignarAula}
-          >
-            Asignar aula
-          </Button>
-        </Stack>
-
+      <Stack spacing={2}>
+        <DetailHeader
+          section="cursantes"
+          title={`${cursante.apellido}, ${cursante.nombre}`}
+          description={
+            <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1}>
+              DNI {cursante.dni}
+            </Stack>
+          }
+          actions={
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={() => setOpenAssign(true)}
+              disabled={!puedeAsignarAula}
+            >
+              Asignar aula
+            </Button>
+          }
+        />
         {!puedeAsignarAula && (
           <Box mb={2}>
             <Typography variant="body2" color="text.secondary">
-              Solo se pueden asignar aulas a cursantes con estado de inscripcion
+              Solo se pueden asignar aulas a cursantes con estado de inscripción
               &quot;Admitido&quot;.
             </Typography>
           </Box>
@@ -89,9 +96,7 @@ export default function CursanteDetailPage() {
                   gap: 2,
                 }}
               >
-                <Typography>
-                  {cursante.nombre} {cursante.apellido}
-                </Typography>
+                <Typography>Datos personales</Typography>
               </Box>
             </AccordionSummary>
             <AccordionDetails>
@@ -215,7 +220,7 @@ export default function CursanteDetailPage() {
             </Accordion>
           </Stack>
         ))}
-      </Box>
+      </Stack>
 
       <AssignAulaDialog
         open={openAssign}

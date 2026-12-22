@@ -1,4 +1,5 @@
 "use client";
+import PersonCell from "@/shared/components/ui/PersonCell";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -57,9 +58,10 @@ export default function UsuariosTable({ data, loading, onEdit, onDelete }: Props
   const columns: GridColDef[] = [
     {
       field: "apellidoNombre",
+      renderCell: ({ row }) => <PersonCell person={row} />,
       headerName: "Apellido y nombre",
       flex: 1.2,
-      minWidth: 220,
+      minWidth: 260,
       sortable: false,
       valueGetter: (_, row: User) => `${row.apellido}, ${row.nombre}`,
     },
@@ -90,7 +92,7 @@ export default function UsuariosTable({ data, loading, onEdit, onDelete }: Props
       field: "rol",
       headerName: "Rol",
       flex: 0.8,
-      minWidth: 100,
+      minWidth: 154,
       renderCell: (params: GridRenderCellParams<User>) => {
         const meta = getRolMeta(params.row.rol);
         return <Pill label={meta.label} color={meta.color} />;
@@ -102,7 +104,11 @@ export default function UsuariosTable({ data, loading, onEdit, onDelete }: Props
       sortable: false,
       width: 100,
       renderCell: (params: GridRenderCellParams<User>) => (
-        <IconButton size="small" onClick={(event) => handleMenuOpen(event, params.row)}>
+        <IconButton
+          aria-label="Acciones"
+          size="small"
+          onClick={(event) => handleMenuOpen(event, params.row)}
+        >
           <MoreVertIcon fontSize="small" />
         </IconButton>
       ),
@@ -112,11 +118,13 @@ export default function UsuariosTable({ data, loading, onEdit, onDelete }: Props
   return (
     <Box sx={{ height: "auto", width: "100%", overflowX: "auto" }}>
       <DataGrid
+        rowHeight={64}
         rows={data}
         columns={columns}
         loading={loading}
         disableRowSelectionOnClick
         initialState={{
+          columns: { columnVisibilityModel: { email: false } },
           pagination: { paginationModel: { pageSize: 10 } },
         }}
         pageSizeOptions={[5, 10, 25]}

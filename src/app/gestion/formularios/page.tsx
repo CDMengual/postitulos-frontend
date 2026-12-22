@@ -1,9 +1,14 @@
 "use client";
+import PageHeader from "@/shared/components/ui/PageHeader";
+import DataTableCard from "@/shared/components/ui/DataTableCard";
+import FilterBar from "@/shared/components/ui/FilterBar";
+import SearchField from "@/shared/components/ui/SearchField";
+import DescriptionOutlined from "@mui/icons-material/DescriptionOutlined";
+import { normalizeSearch } from "@/shared/lib/normalizeSearch";
 
-import { useState } from "react";
-import { Box, Button, LinearProgress, Stack, Typography } from "@mui/material";
+import { useMemo, useState } from "react";
+import { Button, LinearProgress, Stack } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
-import BackButton from "@/shared/components/ui/BackButton";
 import ConfirmDialog from "@/shared/components/ui/ConfirmDeleteDialog";
 import { Formulario, FormulariosCard, useFormularios } from "@/features/formularios";
 import ContentLoading from "@/shared/components/ui/ContentLoading";
@@ -37,41 +42,75 @@ export default function FormulariosPage() {
     }
   };
 
+  const [search, setSearch] = useState("");
+  const filtered = useMemo(() => {
+    const query = normalizeSearch(search);
+    if (!query) return formularios;
+    return formularios.filter((formulario) =>
+      normalizeSearch([formulario.nombre, formulario.descripcion].join(" ")).includes(query)
+    );
+  }, [formularios, search]);
   return (
-    <>
-      <BackButton sx={{ mb: 2 }} />
-      <Box p={3}>
-        <Stack direction="row" justifyContent="space-between" alignItems="center" mb={3}>
-          <Typography variant="h5" fontWeight={600}>
-            Formularios
-          </Typography>
-          <Button variant="contained" startIcon={<AddIcon />} onClick={handleCreate}>
+    <Stack spacing={2}>
+      <PageHeader
+        icon={<DescriptionOutlined sx={{ fontSize: 28 }} />}
+        title="Formularios"
+        description="Consultá y organizá los formularios de inscripción."
+        actions={
+          <Button
+            variant="contained"
+            disableElevation
+            sx={{ minHeight: 40 }}
+            startIcon={<AddIcon />}
+            onClick={handleCreate}
+          >
             Crear formulario
           </Button>
-        </Stack>
+        }
+      />
+      <DataTableCard
+        empty={
+          !loading &&
+          filtered.length === 0 && { title: "Todavía no hay formularios", filtered: !!search }
+        }
+        filters={
+          <FilterBar
+            summary={
+              loading
+                ? "Cargando…"
+                : filtered.length === 1
+                  ? "1 formulario"
+                  : `${filtered.length} formularios`
+            }
+            onReset={search ? () => setSearch("") : undefined}
+          >
+            <SearchField
+              placeholder="Buscar por nombre o descripción"
+              value={search}
+              onChange={setSearch}
+            />
+          </FilterBar>
+        }
+      />
+      {loading && formularios.length > 0 && (
+        <LinearProgress aria-label="Actualizando formularios" />
+      )}
+      {loading && filtered.length === 0 ? (
+        <ContentLoading variant="list" label="Cargando formularios" />
+      ) : (
+        filtered.length > 0 && <FormulariosCard data={filtered} onDelete={handleDelete} />
+      )}
 
-        {loading && formularios.length > 0 && (
-          <LinearProgress aria-label="Actualizando formularios" />
-        )}
-        {loading && formularios.length === 0 ? (
-          <ContentLoading variant="cards" />
-        ) : formularios.length === 0 ? (
-          <Typography>No hay formularios cargados.</Typography>
-        ) : (
-          <FormulariosCard data={formularios} onDelete={handleDelete} />
-        )}
-
-        <ConfirmDialog
-          open={openConfirm}
-          onClose={() => setOpenConfirm(false)}
-          onConfirm={handleConfirmDelete}
-          title="Confirmar eliminacion"
-          message="Estas seguro de que queres eliminar el formulario"
-          highlightText={selected?.nombre}
-          confirmLabel="Eliminar"
-          confirmColor="error"
-        />
-      </Box>
-    </>
+      <ConfirmDialog
+        open={openConfirm}
+        onClose={() => setOpenConfirm(false)}
+        onConfirm={handleConfirmDelete}
+        title="Confirmar eliminacion"
+        message="Estas seguro de que queres eliminar el formulario"
+        highlightText={selected?.nombre}
+        confirmLabel="Eliminar"
+        confirmColor="error"
+      />
+    </Stack>
   );
 }

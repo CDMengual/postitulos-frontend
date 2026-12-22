@@ -1,5 +1,7 @@
 "use client";
 
+import { panelStyle } from "@/shared/theme/gestion";
+import DetailHeader from "@/shared/components/ui/DetailHeader";
 import ContentLoading from "@/shared/components/ui/ContentLoading";
 
 import DocumentoInscripcion from "@/features/inscripciones/components/DocumentoInscripcion";
@@ -161,42 +163,38 @@ function Ficha({ id }: { id: number }) {
 
   return (
     <>
-      <BackButton backUrl="/gestion/inscripciones" />
-      {position >= 0 && ids.length > 1 && (
-        <Stack direction="row" alignItems="center" justifyContent="center" spacing={1}>
-          <Button disabled={busy || !position} onClick={() => navigate(ids[position - 1])}>
-            Anterior
-          </Button>
-          <Typography variant="body2">
-            {position + 1} de {ids.length}
-          </Typography>
-          <Button
-            disabled={busy || position === ids.length - 1}
-            onClick={() => navigate(ids[position + 1])}
-          >
-            Siguiente
-          </Button>
-        </Stack>
-      )}
-      <Box px={3} py={2}>
-        <Stack spacing={3}>
-          <Paper sx={{ p: 3 }}>
-            <Stack
-              direction={{ xs: "column", md: "row" }}
-              alignItems={{ xs: "flex-start", md: "center" }}
-              justifyContent="space-between"
-              spacing={2}
-              mb={2}
-            >
-              <Stack direction="row" spacing={1.5} alignItems="center">
-                <Typography variant="h5" fontWeight={700}>
-                  {inscripcion.apellido}, {inscripcion.nombre}
-                </Typography>
-                <Pill label={estadoMeta.label} color={estadoMeta.color} variant="filled" />
-                <Pill label={documentacionMeta.label} color={documentacionMeta.color} />
-              </Stack>
+      <Stack spacing={2}>
+        <DetailHeader
+          section="inscripciones"
+          title={`${inscripcion.apellido}, ${inscripcion.nombre}`}
+          description={
+            <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1}>
+              <Pill label={estadoMeta.label} color={estadoMeta.color} variant="filled" />
+              <Pill label={documentacionMeta.label} color={documentacionMeta.color} />
             </Stack>
-
+          }
+          actions={
+            position >= 0 &&
+            ids.length > 1 && (
+              <Stack direction="row" alignItems="center" justifyContent="center" spacing={1}>
+                <Button disabled={busy || !position} onClick={() => navigate(ids[position - 1])}>
+                  Anterior
+                </Button>
+                <Typography variant="body2">
+                  {position + 1} de {ids.length}
+                </Typography>
+                <Button
+                  disabled={busy || position === ids.length - 1}
+                  onClick={() => navigate(ids[position + 1])}
+                >
+                  Siguiente
+                </Button>
+              </Stack>
+            )
+          }
+        />
+        <Stack spacing={2}>
+          <Paper variant="outlined" sx={{ ...panelStyle, p: { xs: 2, sm: 3 } }}>
             <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
               <FormControl size="small" sx={{ minWidth: 230 }}>
                 <InputLabel id="estado-label">Estado</InputLabel>
@@ -234,7 +232,7 @@ function Ficha({ id }: { id: number }) {
             </Stack>
           </Paper>
 
-          <Paper sx={{ p: 3 }}>
+          <Paper variant="outlined" sx={{ ...panelStyle, p: { xs: 2, sm: 3 } }}>
             <Typography variant="h6" mb={2}>
               Datos personales
             </Typography>
@@ -251,7 +249,7 @@ function Ficha({ id }: { id: number }) {
             </Stack>
           </Paper>
 
-          <Paper sx={{ p: 3 }}>
+          <Paper variant="outlined" sx={{ ...panelStyle, p: { xs: 2, sm: 3 } }}>
             <Typography variant="h6" mb={2}>
               Cohorte
             </Typography>
@@ -281,7 +279,7 @@ function Ficha({ id }: { id: number }) {
             </Stack>
           </Paper>
 
-          <Paper sx={{ p: 3 }}>
+          <Paper variant="outlined" sx={{ ...panelStyle, p: { xs: 2, sm: 3 } }}>
             <Typography variant="h6" mb={2}>
               Documentos y observaciones
             </Typography>
@@ -331,7 +329,7 @@ function Ficha({ id }: { id: number }) {
             </Stack>
           </Paper>
 
-          <Paper sx={{ p: 3 }}>
+          <Paper variant="outlined" sx={{ ...panelStyle, p: { xs: 2, sm: 3 } }}>
             <Typography variant="h6" mb={2}>
               Datos de formulario
             </Typography>
@@ -351,7 +349,7 @@ function Ficha({ id }: { id: number }) {
             )}
           </Paper>
         </Stack>
-      </Box>
+      </Stack>
     </>
   );
 }

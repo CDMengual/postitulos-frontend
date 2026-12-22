@@ -1,8 +1,8 @@
 "use client";
 
-import { Box, Paper, Skeleton, Stack } from "@mui/material";
+import { Box, Card, Paper, Skeleton, Stack } from "@mui/material";
 
-type Props = { variant?: "detail" | "cards" | "dashboard" | "chart"; label?: string };
+type Props = { variant?: "detail" | "cards" | "charts" | "list" | "chart"; label?: string };
 
 export default function ContentLoading({ variant = "detail", label = "Cargando datos" }: Props) {
   const chart = <Skeleton variant="rounded" height={240} />;
@@ -30,31 +30,62 @@ export default function ContentLoading({ variant = "detail", label = "Cargando d
               </Paper>
             ))}
           </Stack>
-        ) : variant === "dashboard" ? (
-          <Stack spacing={3}>
-            <Skeleton width="35%" height={48} />
-            <Box
-              sx={{
-                display: "grid",
-                gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", lg: "repeat(4, 1fr)" },
-                gap: 2,
-              }}
-            >
-              {Array.from({ length: 4 }, (_, i) => (
-                <Paper variant="outlined" key={i} sx={{ p: 3 }}>
-                  <Skeleton width="65%" />
-                  <Skeleton width="40%" height={56} />
-                </Paper>
-              ))}
-            </Box>
-            {chart}
-            <Skeleton variant="rounded" height={200} />
+        ) : variant === "charts" ? (
+          <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
+            {["bars", "donut"].map((type) => (
+              <Card key={type} sx={{ flex: 1, minWidth: 0, p: 3 }}>
+                <Skeleton width="48%" height={32} />
+                <Stack height={360} alignItems="center" justifyContent="center" spacing={2} mt={2}>
+                  {type === "bars" ? (
+                    [88, 76, 64, 56, 43, 32].map((width) => (
+                      <Skeleton
+                        key={width}
+                        variant="rounded"
+                        width={width + "%"}
+                        height={25}
+                        sx={{ alignSelf: "flex-start" }}
+                      />
+                    ))
+                  ) : (
+                    <Skeleton
+                      variant="circular"
+                      sx={{
+                        width: "80%",
+                        maxWidth: 300,
+                        height: "auto",
+                        aspectRatio: "1",
+                        maskImage: "radial-gradient(circle, transparent 35%, black 36%)",
+                      }}
+                    />
+                  )}
+                </Stack>
+              </Card>
+            ))}
+          </Stack>
+        ) : variant === "list" ? (
+          <Stack spacing={2}>
+            {[0, 1, 2].map((index) => (
+              <Card key={index} sx={{ p: 2.5 }}>
+                <Stack direction="row" alignItems="center" gap={1.5}>
+                  <Skeleton width="48%" height={30} sx={{ mr: "auto" }} />
+                  <Skeleton
+                    variant="rounded"
+                    width="16%"
+                    height={24}
+                    sx={{ borderRadius: "999px" }}
+                  />
+                  <Skeleton variant="rounded" width={30} height={30} />
+                </Stack>
+                <Skeleton width="34%" height={24} />
+                <Skeleton width="42%" height={22} sx={{ mt: 2 }} />
+              </Card>
+            ))}
           </Stack>
         ) : (
-          <Stack spacing={3}>
-            <Skeleton width="45%" height={44} />
+          <Stack spacing={2}>
+            <Skeleton width={90} height={36} />
             {Array.from({ length: 3 }, (_, i) => (
-              <Paper variant="outlined" key={i} sx={{ p: 3 }}>
+              <Card key={i} sx={{ p: { xs: 2, sm: 3 } }}>
                 <Skeleton width="30%" height={28} />
                 <Box
                   sx={{
@@ -71,7 +102,7 @@ export default function ContentLoading({ variant = "detail", label = "Cargando d
                     </Box>
                   ))}
                 </Box>
-              </Paper>
+              </Card>
             ))}
           </Stack>
         )}

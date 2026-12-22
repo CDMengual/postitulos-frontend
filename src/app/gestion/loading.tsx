@@ -1,5 +1,5 @@
-import { LinearProgress } from "@mui/material";
+import LoadingOverlay from "@/shared/components/ui/LoadingOverlay";
 
 export default function Loading() {
-  return <LinearProgress aria-label="Cargando pagina" />;
+  return <LoadingOverlay />;
 }

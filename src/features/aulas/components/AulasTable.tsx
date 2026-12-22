@@ -51,12 +51,14 @@ export default function AulasTable({ data, loading, onDelete }: Props) {
     const baseColumns: GridColDef[] = [
       {
         field: "codigo",
-        headerName: "Codigo",
+        headerName: "Código",
+        minWidth: 160,
         flex: 0.8,
       },
       {
         field: "postitulo",
-        headerName: "Postitulo",
+        headerName: "Postítulo",
+        minWidth: 220,
         flex: 2,
         valueGetter: (_value, row) =>
           row.cohorte?.postitulo
@@ -78,6 +80,7 @@ export default function AulasTable({ data, loading, onDelete }: Props) {
       baseColumns.push({
         field: "referentes",
         headerName: "Referente",
+        minWidth: 165,
         flex: 1,
         valueGetter: (_value, row: Aula) =>
           row.referentes?.length
@@ -94,7 +97,11 @@ export default function AulasTable({ data, loading, onDelete }: Props) {
       width: 50,
       sortable: false,
       renderCell: (params: GridRenderCellParams<Aula>) => (
-        <IconButton size="small" onClick={(event) => handleMenuOpen(event, params.row)}>
+        <IconButton
+          aria-label="Acciones"
+          size="small"
+          onClick={(event) => handleMenuOpen(event, params.row)}
+        >
           <MoreVertIcon fontSize="small" />
         </IconButton>
       ),

@@ -186,7 +186,7 @@ const theme = createTheme({
           },
         },
       },
-    } as never,
+    },
 
     // 🔹 Cards
     MuiCard: {

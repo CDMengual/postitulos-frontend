@@ -1,11 +1,12 @@
 "use client";
 
+import { panelStyle } from "@/shared/theme/gestion";
+import DetailHeader from "@/shared/components/ui/DetailHeader";
 import ContentLoading from "@/shared/components/ui/ContentLoading";
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { Box, Card, CardContent, CardHeader, Divider, Stack, Typography } from "@mui/material";
-import BackButton from "@/shared/components/ui/BackButton";
+import { Card, CardContent, CardHeader, Divider, Stack, Typography } from "@mui/material";
 import Pill from "@/shared/components/ui/Pill";
 import { getRolMeta } from "@/constants/pillColor";
 import { getUsuario, User } from "@/features/usuarios";
@@ -44,21 +45,18 @@ export default function UserDetailPage() {
 
   return (
     <>
-      <BackButton backUrl="/gestion/usuarios" />
-      <Box px={3} py={2}>
-        <Card variant="hoverable">
-          <CardHeader
-            title={
-              <Stack direction="row" justifyContent="space-between" alignItems="start">
-                <Typography className="cardTitle">
-                  {user.nombre} {user.apellido}
-                </Typography>
-                <Pill label={rolMeta.label} color={rolMeta.color} />
-              </Stack>
-            }
-            subheader={`DNI: ${user.dni}`}
-          />
-
+      <Stack spacing={2}>
+        <DetailHeader
+          section="usuarios"
+          title={`${user.apellido}, ${user.nombre}`}
+          description={
+            <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1}>
+              <Pill label={rolMeta.label} color={rolMeta.color} />
+              <span>DNI {user.dni}</span>
+            </Stack>
+          }
+        />
+        <Card variant="outlined" sx={panelStyle}>
           <CardContent>
             <Stack spacing={1}>
               <Typography>
@@ -96,7 +94,7 @@ export default function UserDetailPage() {
             </CardContent>
           </Card>
         ) : null}
-      </Box>
+      </Stack>
     </>
   );
 }

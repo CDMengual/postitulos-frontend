@@ -41,7 +41,7 @@ export default function InstitutosTable({ data, loading, onEdit, onDelete }: Pro
   };
 
   const columns: GridColDef[] = [
-    { field: "regionId", headerName: "Region", flex: 0.5, minWidth: 100 },
+    { field: "regionId", headerName: "Región", flex: 0.5, minWidth: 100 },
     { field: "nombre", headerName: "Instituto", flex: 1, minWidth: 200 },
     { field: "distritoNombre", headerName: "Distrito", flex: 1, minWidth: 150 },
     {
@@ -50,7 +50,11 @@ export default function InstitutosTable({ data, loading, onEdit, onDelete }: Pro
       sortable: false,
       width: 100,
       renderCell: (params: GridRenderCellParams<EditableInstituto>) => (
-        <IconButton size="small" onClick={(event) => handleMenuOpen(event, params.row)}>
+        <IconButton
+          aria-label="Acciones"
+          size="small"
+          onClick={(event) => handleMenuOpen(event, params.row)}
+        >
           <MoreVertIcon fontSize="small" />
         </IconButton>
       ),

@@ -19,7 +19,7 @@ export interface DashboardDerivedView {
   selectedHistoricalYear: DashboardHistoricalFilter;
 }
 
-function createEmptyResumen(): DashboardResumen {
+export function createEmptyResumen(): DashboardResumen {
   return {
     postitulos: 0,
     cohortes: 0,
@@ -102,7 +102,7 @@ export function deriveDashboardView(
   const yearBlock =
     selectedHistoricalYear === "all"
       ? null
-      : dashboard.porAnio.find((item) => item.anio === selectedHistoricalYear) ?? null;
+      : (dashboard.porAnio.find((item) => item.anio === selectedHistoricalYear) ?? null);
 
   const rows =
     yearBlock?.porPostitulo ??
@@ -111,7 +111,7 @@ export function deriveDashboardView(
   return {
     resumen: yearBlock?.resumen ?? mergeResumen(dashboard.porAnio.map((item) => item.resumen)),
     porPostitulo: rows,
-    porInstituto: yearBlock ? yearBlock.porInstituto ?? [] : mergeInstitutos(dashboard.porAnio),
+    porInstituto: yearBlock ? (yearBlock.porInstituto ?? []) : mergeInstitutos(dashboard.porAnio),
     availableYears,
     selectedHistoricalYear: yearBlock ? selectedHistoricalYear : "all",
   };

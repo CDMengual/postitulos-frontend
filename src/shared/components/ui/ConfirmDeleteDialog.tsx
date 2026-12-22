@@ -1,19 +1,8 @@
 "use client";
-
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Typography,
-  IconButton,
-  Stack,
-  CircularProgress,
-} from "@mui/material";
-import { useEffect, useState } from "react";
-import CloseIcon from "@mui/icons-material/Close";
-
+import { Button, Typography } from "@mui/material";
+import { useState } from "react";
+import DeleteOutline from "@mui/icons-material/DeleteOutline";
+import FormDialog from "./FormDialog";
 interface ConfirmDeleteDialogProps {
   open: boolean;
   onClose: () => void;
@@ -39,15 +28,6 @@ export default function ConfirmDeleteDialog({
 }: ConfirmDeleteDialogProps) {
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (!open) setLoading(false);
-  }, [open]);
-
-  const handleClose = () => {
-    if (loading) return;
-    onClose();
-  };
-
   const handleConfirm = async () => {
     try {
       setLoading(true);
@@ -58,36 +38,25 @@ export default function ConfirmDeleteDialog({
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="xs" fullWidth>
-      <DialogTitle>
-        {title}
-        <IconButton onClick={handleClose} size="small" disabled={loading}>
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
-
-      <DialogContent>
-        <Stack alignItems="center" spacing={2} textAlign="center">
-          <Typography variant="body1">
-            {message}{" "}
-            {highlightText && (
-              <Typography component="span" fontWeight={600}>
-                {highlightText}
-              </Typography>
-            )}
-            ?
-          </Typography>
-        </Stack>
-      </DialogContent>
-
-      <DialogActions sx={{ justifyContent: "center" }}>
-        <Button onClick={handleClose} variant="outlined" disabled={loading}>
-          {cancelLabel}
+    <FormDialog
+      open={open}
+      onClose={onClose}
+      title={title}
+      icon={<DeleteOutline />}
+      destructive
+      busy={loading}
+      maxWidth="xs"
+      cancelLabel={cancelLabel}
+      actions={
+        <Button loading={loading} onClick={handleConfirm} color={confirmColor} variant="contained">
+          {confirmLabel}
         </Button>
-        <Button onClick={handleConfirm} color={confirmColor} variant="contained" disabled={loading}>
-          {loading ? <CircularProgress color="inherit" /> : confirmLabel}
-        </Button>
-      </DialogActions>
-    </Dialog>
+      }
+    >
+      <Typography>
+        {message.replace(/\?$/, "")}
+        {highlightText && <strong> {highlightText}</strong>}?
+      </Typography>
+    </FormDialog>
   );
 }

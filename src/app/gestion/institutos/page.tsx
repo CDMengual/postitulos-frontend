@@ -1,8 +1,14 @@
 "use client";
+import PageHeader from "@/shared/components/ui/PageHeader";
+import DataTableCard from "@/shared/components/ui/DataTableCard";
+import FilterBar from "@/shared/components/ui/FilterBar";
+import SearchField from "@/shared/components/ui/SearchField";
+import DomainOutlined from "@mui/icons-material/DomainOutlined";
+import { normalizeSearch } from "@/shared/lib/normalizeSearch";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import AddIcon from "@mui/icons-material/Add";
-import { Box, Button, Stack, Typography } from "@mui/material";
+import { Button, Stack } from "@mui/material";
 import {
   EditableInstituto,
   InstitutoFormDialog,
@@ -47,18 +53,69 @@ export default function InstitutosPage() {
     }
   };
 
+  const [search, setSearch] = useState("");
+  const filtered = useMemo(() => {
+    const query = normalizeSearch(search);
+    if (!query) return institutos;
+    return institutos.filter((instituto) =>
+      normalizeSearch(
+        [instituto.nombre, instituto.distritoNombre, instituto.regionId].join(" ")
+      ).includes(query)
+    );
+  }, [institutos, search]);
   return (
-    <Box p={3}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" mb={3}>
-        <Typography variant="h5" fontWeight={600}>
-          Institutos
-        </Typography>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={handleCreate}>
-          Nuevo instituto
-        </Button>
-      </Stack>
-
-      <InstitutosTable data={institutos} loading={loading} onEdit={handleEdit} onDelete={handleDelete} />
+    <Stack spacing={2}>
+      <PageHeader
+        icon={<DomainOutlined sx={{ fontSize: 28 }} />}
+        title="Institutos"
+        description="Gestioná los institutos participantes y su ubicación."
+        actions={
+          <Button
+            variant="contained"
+            disableElevation
+            sx={{ minHeight: 40 }}
+            startIcon={<AddIcon />}
+            onClick={handleCreate}
+          >
+            Crear instituto
+          </Button>
+        }
+      />
+      <DataTableCard
+        empty={
+          !loading &&
+          filtered.length === 0 && {
+            title: "Todavía no hay institutos",
+            filtered: !!search,
+            action: { label: "Crear instituto", onClick: handleCreate },
+          }
+        }
+        filters={
+          <FilterBar
+            summary={
+              loading
+                ? "Cargando…"
+                : filtered.length === 1
+                  ? "1 instituto"
+                  : `${filtered.length} institutos`
+            }
+            onReset={search ? () => setSearch("") : undefined}
+          >
+            <SearchField
+              placeholder="Buscar por instituto, distrito o región"
+              value={search}
+              onChange={setSearch}
+            />
+          </FilterBar>
+        }
+      >
+        <InstitutosTable
+          data={filtered}
+          loading={loading}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
+        />
+      </DataTableCard>
 
       <InstitutoFormDialog
         open={openForm}
@@ -80,6 +137,6 @@ export default function InstitutosPage() {
         confirmLabel="Eliminar"
         confirmColor="error"
       />
-    </Box>
+    </Stack>
   );
 }

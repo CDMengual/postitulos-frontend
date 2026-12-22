@@ -1,11 +1,12 @@
 "use client";
 
+import { panelStyle } from "@/shared/theme/gestion";
+import DetailHeader from "@/shared/components/ui/DetailHeader";
 import { useParams } from "next/navigation";
-import { Box, Button, Card, CardContent, CardHeader, Stack, Typography } from "@mui/material";
+import { Box, Button, Card, CardContent, Stack, Typography } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { useUserContext } from "@/shared/components/providers/UserProvider";
 import ContentLoading from "@/shared/components/ui/ContentLoading";
-import BackButton from "@/shared/components/ui/BackButton";
 import Pill from "@/shared/components/ui/Pill";
 import { getEstadoCohorteMeta } from "@/constants/pillColor";
 import { AulaCursanteAddDialog, AulaCursantesTable, useAulaDetail } from "@/features/aulas";
@@ -25,30 +26,27 @@ export default function AulaDetailPage() {
 
   return (
     <>
-      <BackButton backUrl="/gestion/aulas" />
-      <Box p={3}>
-        <Card variant="hoverable">
-          <CardHeader
-            title={
-              <Stack direction="row" justifyContent="space-between" alignItems="start">
-                <Typography className="cardTitle">{aula.codigo}</Typography>
-                <Pill label={estadoMeta.label} color={estadoMeta.color} />
-              </Stack>
-            }
-            subheader={
-              <>
-                <Typography variant="body2" color="text.secondary">
-                  {aula.cohorte?.postitulo?.nombre}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Cohorte: {aula.cohorte?.nombre}
-                </Typography>
-              </>
-            }
-          />
+      <Stack spacing={2}>
+        <DetailHeader
+          section="aulas"
+          title={aula.codigo}
+          description={
+            <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1}>
+              <Pill label={estadoMeta.label} color={estadoMeta.color} />
+            </Stack>
+          }
+          actions={
+            user?.rol === "ADMIN" && (
+              <Button variant="contained" startIcon={<AddIcon />} onClick={() => setOpenAdd(true)}>
+                Inscribir cursantes
+              </Button>
+            )
+          }
+        />
+        <Card variant="outlined" sx={panelStyle}>
           <CardContent>
             <Typography>
-              <strong>Postitulo:</strong> {aula.cohorte?.postitulo?.nombre || "-"}
+              <strong>Postítulo:</strong> {aula.cohorte?.postitulo?.nombre || "-"}
             </Typography>
             <Typography>
               <strong>Cohorte:</strong> {aula.cohorte?.nombre || "-"}
@@ -66,15 +64,6 @@ export default function AulaDetailPage() {
             </Typography>
           </CardContent>
         </Card>
-
-        {user?.rol === "ADMIN" && (
-          <Stack direction="row" justifyContent="flex-end" mt={2}>
-            <Button variant="contained" startIcon={<AddIcon />} onClick={() => setOpenAdd(true)}>
-              Inscribir cursantes
-            </Button>
-          </Stack>
-        )}
-
         <Box mt={2}>
           <AulaCursantesTable
             data={aula.cursantes}
@@ -90,7 +79,7 @@ export default function AulaDetailPage() {
           aulaId={aulaId}
           onCreated={() => void refresh()}
         />
-      </Box>
+      </Stack>
     </>
   );
 }

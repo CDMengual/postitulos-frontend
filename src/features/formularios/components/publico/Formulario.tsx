@@ -1,15 +1,16 @@
 "use client";
 
-import { Stack, Box, Typography, Alert } from "@mui/material";
+import { Stack, Alert } from "@mui/material";
 import { CohortePublica } from "@/features/cohortes/model/types";
 import FormularioInfo from "./FormularioInfo";
 import FormularioForm from "./FormularioForm";
 
 interface Props {
   cohorte: CohortePublica;
+  onStatus?: (status: "idle" | "dirty" | "sending") => void;
 }
 
-export default function Formulario({ cohorte }: Props) {
+export default function Formulario({ cohorte, onStatus }: Props) {
   if (!cohorte.formulario) {
     return (
       <Alert severity="error" sx={{ borderRadius: 2, p: 2 }}>
@@ -19,15 +20,9 @@ export default function Formulario({ cohorte }: Props) {
   }
 
   return (
-    <Box>
-      <Stack alignItems="center" spacing={2} mb={4}>
-        <Typography variant="h4" fontWeight={600}>
-          {cohorte.postitulo.nombre}
-        </Typography>
-      </Stack>
-
+    <Stack spacing={2.5}>
       <FormularioInfo formulario={cohorte.formulario} cohorte={cohorte} />
-      <FormularioForm formulario={cohorte.formulario} cohorte={cohorte} />
-    </Box>
+      <FormularioForm onStatus={onStatus} formulario={cohorte.formulario} cohorte={cohorte} />
+    </Stack>
   );
 }
