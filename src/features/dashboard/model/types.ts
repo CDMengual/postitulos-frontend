@@ -46,7 +46,19 @@ export interface DashboardPostituloRow {
   inscriptos: number;
 }
 
+export interface DashboardInstitutoRow {
+  institutoId: number | null;
+  nombre: string;
+  aulas: number;
+  inscriptos: number;
+  ACTIVO: number;
+  ADEUDA: number;
+  BAJA: number;
+  FINALIZADO: number;
+}
+
 export interface DashboardHistoricalYear {
+  porInstituto?: DashboardInstitutoRow[];
   anio: number;
   resumen: DashboardResumen;
   porPostitulo: DashboardPostituloRow[];

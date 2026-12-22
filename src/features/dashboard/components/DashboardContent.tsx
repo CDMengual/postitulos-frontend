@@ -1,21 +1,19 @@
 "use client";
 
 import DashboardCharts from "./DashboardCharts";
+import DashboardInstitutosSection from "./DashboardInstitutosSection";
 import DashboardDesgranamientoSection from "./DashboardDesgranamientoSection";
 import DashboardPostitulosSection from "./DashboardPostitulosSection";
 import DashboardSectionCard from "./DashboardSectionCard";
-import { DashboardPostituloRow, DashboardResumen } from "@/features/dashboard/model/types";
-import { DashboardHistoricalFilter } from "./dashboardSelectors";
+import { DashboardPostituloRow } from "@/features/dashboard/model/types";
+import { DashboardHistoricalFilter, DashboardDerivedView } from "./dashboardSelectors";
 import { DashboardTabValue } from "./dashboardViewConfig";
 
 interface Props {
   activeTab: DashboardTabValue;
   currentYear: number;
   selectedHistoricalYear: DashboardHistoricalFilter;
-  view: {
-    resumen: DashboardResumen;
-    porPostitulo: DashboardPostituloRow[];
-  };
+  view: DashboardDerivedView;
   sortedPostitulos: DashboardPostituloRow[];
 }
 
@@ -32,6 +30,13 @@ export default function DashboardContent({
     <>
       <DashboardSectionCard title="Visualizaciones">
         <DashboardCharts postitulos={sortedPostitulos} resumen={view.resumen} />
+      </DashboardSectionCard>
+
+      <DashboardSectionCard
+        title="Actividad por instituto"
+        subtitle="Cada matrícula corresponde a una cursada en un aula. La barra muestra su participación en el total del período."
+      >
+        <DashboardInstitutosSection items={view.porInstituto} />
       </DashboardSectionCard>
 
       <DashboardSectionCard

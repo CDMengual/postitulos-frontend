@@ -3,6 +3,7 @@
 import {
   DashboardData,
   DashboardHistoricalYear,
+  DashboardInstitutoRow,
   DashboardPostituloRow,
   DashboardResumen,
 } from "@/features/dashboard/model/types";
@@ -11,6 +12,7 @@ import { DashboardTabValue } from "./dashboardViewConfig";
 export type DashboardHistoricalFilter = "all" | number;
 
 export interface DashboardDerivedView {
+  porInstituto: DashboardInstitutoRow[];
   resumen: DashboardResumen;
   porPostitulo: DashboardPostituloRow[];
   availableYears: number[];
@@ -57,6 +59,26 @@ function mergeResumen(items: DashboardResumen[]): DashboardResumen {
   return merged;
 }
 
+export function mergeInstitutos(years: DashboardHistoricalYear[]) {
+  const rows = new Map<number | null, DashboardInstitutoRow>();
+  for (const year of years) {
+    for (const item of year.porInstituto ?? []) {
+      const row = rows.get(item.institutoId);
+      if (!row) {
+        rows.set(item.institutoId, { ...item });
+        continue;
+      }
+      row.aulas += item.aulas;
+      row.inscriptos += item.inscriptos;
+      row.ACTIVO += item.ACTIVO;
+      row.ADEUDA += item.ADEUDA;
+      row.BAJA += item.BAJA;
+      row.FINALIZADO += item.FINALIZADO;
+    }
+  }
+  return Array.from(rows.values());
+}
+
 export function deriveDashboardView(
   dashboard: DashboardData,
   activeTab: DashboardTabValue,
@@ -70,6 +92,7 @@ export function deriveDashboardView(
 
     return {
       resumen: currentBlock?.resumen ?? createEmptyResumen(),
+      porInstituto: currentBlock?.porInstituto ?? [],
       porPostitulo: currentBlock?.porPostitulo ?? [],
       availableYears,
       selectedHistoricalYear,
@@ -88,6 +111,7 @@ export function deriveDashboardView(
   return {
     resumen: yearBlock?.resumen ?? mergeResumen(dashboard.porAnio.map((item) => item.resumen)),
     porPostitulo: rows,
+    porInstituto: yearBlock ? yearBlock.porInstituto ?? [] : mergeInstitutos(dashboard.porAnio),
     availableYears,
     selectedHistoricalYear: yearBlock ? selectedHistoricalYear : "all",
   };
