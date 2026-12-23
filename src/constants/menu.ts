@@ -1,4 +1,5 @@
 import {
+  HistoryOutlined,
   HomeOutlined,
   SchoolOutlined,
   CalendarMonthOutlined,
@@ -88,6 +89,12 @@ export const menuGroups: MenuGroup[] = [
         path: "/gestion/usuarios",
         roles: ["ADMIN"],
         icon: PersonOutlined,
+      },
+      {
+        label: "Auditoría",
+        path: "/gestion/auditoria",
+        roles: ["ADMIN"],
+        icon: HistoryOutlined,
       },
     ],
   },

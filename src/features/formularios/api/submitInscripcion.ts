@@ -120,7 +120,7 @@ export async function submitInscripcion({
       if (tipo === "titulo") tituloAdjuntoPath = path;
     }
 
-    await api.post(`/public/cohortes/${cohorteId}/inscripciones`, {
+    const response = await api.post<{ data: { estado: string } }>(`/public/cohortes/${cohorteId}/inscripciones`, {
       cohorteId,
       nombre,
       apellido,
@@ -131,6 +131,7 @@ export async function submitInscripcion({
       dniAdjuntoPath,
       tituloAdjuntoPath,
     });
+    return response.data.data.estado;
   } catch (err) {
     if (err instanceof SubmitInscripcionError) {
       throw err;

@@ -130,7 +130,7 @@ export default function AulaCursanteDetailPage() {
                   label="Documentacion"
                   value={inscripcionAula.documentacion}
                   onChange={handleDocumentacionChange}
-                  disabled={savingDocumentacion}
+                  disabled={savingDocumentacion || !detail.puedeRevisarDocumentos}
                 >
                   {DOCUMENTACIONES.map((documentacion) => (
                     <MenuItem key={documentacion} value={documentacion}>

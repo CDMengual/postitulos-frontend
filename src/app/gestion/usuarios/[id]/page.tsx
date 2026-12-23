@@ -1,5 +1,6 @@
 "use client";
 
+import { useDashboardDemo } from "@/features/dashboard/demo/mode";
 import { panelStyle } from "@/shared/theme/gestion";
 import DetailHeader from "@/shared/components/ui/DetailHeader";
 import ContentLoading from "@/shared/components/ui/ContentLoading";
@@ -109,6 +110,7 @@ export default function UserDetailPage() {
           </CardContent>
         </Card>
 
+        {actor?.rol === "ADMIN" && <Actividad key={user.id} id={user.id} />}
         {actor?.rol === "ADMIN" && typeof user.activo === "boolean" && (
           <Card variant="outlined" sx={panelStyle}>
             <CardContent>
@@ -154,4 +156,35 @@ export default function UserDetailPage() {
       </Stack>
     </>
   );
+}
+
+type Resumen = { ingresos: number; casos: number; revisiones: number; verificadas: number };
+
+function Actividad({ id }: { id: number }) {
+  const { dashboardDemo } = useDashboardDemo();
+  const [data, setData] = useState<Resumen | null>();
+  useEffect(() => {
+    if (dashboardDemo) return;
+    const controller = new AbortController();
+    api.get<{data:Resumen}>("/auditoria/actividad/" + id, { signal: controller.signal })
+      .then(r => { if (!controller.signal.aborted) setData(r.data.data); })
+      .catch(() => { if (!controller.signal.aborted) setData(null); });
+    return () => controller.abort();
+  }, [dashboardDemo,id]);
+  const values = dashboardDemo ? { ingresos:1, casos:1, revisiones:1, verificadas:1 } : data;
+  return <Card sx={panelStyle}>
+    <CardHeader title="Actividad · últimos 30 días"
+      subheader={dashboardDemo ? "Ejemplo ficticio del Referente Demo. No corresponde a esta cuenta." : "Operaciones exitosas registradas desde que se habilitó la auditoría."} />
+    <CardContent>
+      {values ? <Stack spacing={2}>
+        <Stack direction="row" flexWrap="wrap" gap={3}>
+          {([["ingresos","Ingresos"],["casos","Inscripciones trabajadas"],["revisiones","Revisiones de documentos"],
+            ["verificadas","Inscripciones con documentación verificada"]] as const).map(([field,label]) =>
+            <div key={field}><Typography variant="h5">{values[field]}</Typography><Typography variant="body2">{label}</Typography></div>)}
+        </Stack>
+        <Typography variant="caption">Las inscripciones se cuentan una vez por usuario. Las revisiones incluyen repeticiones y acciones en aulas. Las verificaciones indican cambios a verificada durante el período, independientemente del estado actual.</Typography>
+        <Button sx={{alignSelf:"start"}} href={"/gestion/auditoria?usuario=" + (dashboardDemo ? 2 : id)}>Ver actividad detallada</Button>
+      </Stack> : <Typography>{values === null ? "No se pudo cargar la actividad." : "Cargando actividad…"}</Typography>}
+    </CardContent>
+  </Card>;
 }

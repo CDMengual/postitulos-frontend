@@ -1,4 +1,5 @@
 "use client";
+import { useUserContext } from "@/shared/components/providers/UserProvider";
 
 import { panelStyle } from "@/shared/theme/gestion";
 import DetailHeader from "@/shared/components/ui/DetailHeader";
@@ -108,6 +109,7 @@ export default function InscripcionDetailPage() {
 }
 
 function Ficha({ id }: { id: number }) {
+  const { user } = useUserContext();
   const router = useRouter();
   const grupo = useSearchParams().get("grupo") ?? "";
   const ids = grupo
@@ -171,6 +173,7 @@ function Ficha({ id }: { id: number }) {
             <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1}>
               <Pill label={estadoMeta.label} color={estadoMeta.color} variant="filled" />
               <Pill label={documentacionMeta.label} color={documentacionMeta.color} />
+              {user?.rol === "ADMIN" && <Button size="small" href={"/gestion/auditoria?inscripcion=" + id}>Ver historial</Button>}
             </Stack>
           }
           actions={

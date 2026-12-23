@@ -193,6 +193,7 @@ export default function Navbar() {
               onClick={() => {
                 handleMenuClose();
                 setDemo(!dashboardDemo);
+                router.replace("/gestion");
               }}
             >
               <ListItemIcon>
@@ -201,7 +202,7 @@ export default function Navbar() {
               <Box>
                 {dashboardDemo ? "Desactivar" : "Activar"} datos ficticios
                 <Typography variant="caption" display="block" sx={{ color: "#526577" }}>
-                  Solo en el dashboard
+                  Dashboard, cohortes, aulas, inscripciones y cursantes
                 </Typography>
               </Box>
             </MenuItem>

@@ -67,6 +67,7 @@ export default function AulaDetailPage() {
         <Box mt={2}>
           <AulaCursantesTable
             data={aula.cursantes}
+            puedeRevisarDocumentos={aula.puedeRevisarDocumentos}
             aulaId={aulaId}
             aulaNombre={aula.nombre}
             onDeleted={() => void refresh()}

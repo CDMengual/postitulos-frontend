@@ -117,8 +117,7 @@ function DashboardPage({
             </Button>
           }
         >
-          Modo demo · Estadísticas ficticias. Solo el dashboard usa datos de prueba. Los demás
-          módulos operan sobre la base real.
+          Estadísticas de demostración.
         </Alert>
       )}
       {error ? (

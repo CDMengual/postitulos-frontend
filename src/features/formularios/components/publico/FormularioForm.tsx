@@ -77,7 +77,7 @@ export default function FormularioForm({ formulario, cohorte, onStatus }: Props)
     regionId: null,
   });
   const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [submitted, setSubmitted] = useState<string | null>(null);
   const [duplicateDialogOpen, setDuplicateDialogOpen] = useState(false);
 
   useEffect(() => {
@@ -198,7 +198,7 @@ export default function FormularioForm({ formulario, cohorte, onStatus }: Props)
         datosFormulario[key] = value as string | number | boolean | null;
       });
 
-      await submitInscripcion({
+      const estado = await submitInscripcion({
         cohorteId: cohorte.id,
         nombre,
         apellido,
@@ -208,7 +208,7 @@ export default function FormularioForm({ formulario, cohorte, onStatus }: Props)
         datosFormulario,
         fileEntries,
       });
-      setSubmitted(true);
+      setSubmitted(estado);
     } catch (err) {
       if (err instanceof SubmitInscripcionError) {
         if (err.status === 409 && err.appCode === "INSCRIPCION_DUPLICADA_COHORTE_DNI") {
@@ -216,8 +216,8 @@ export default function FormularioForm({ formulario, cohorte, onStatus }: Props)
           return;
         }
 
-        if (err.status === 400 && err.message === "La cohorte no tiene cupos disponibles") {
-          appToast.error("La cohorte no tiene cupos disponibles");
+        if (err.status === 400 && err.message) {
+          appToast.error(err.message);
           return;
         }
       }
@@ -246,7 +246,7 @@ export default function FormularioForm({ formulario, cohorte, onStatus }: Props)
             fontWeight={700}
             color="success.dark"
           >
-            Recibimos tu inscripción
+            {submitted === "LISTA_ESPERA" ? "Quedaste en lista de espera" : "Recibimos tu inscripci\u00f3n"}
           </Typography>
           <Box sx={{ bgcolor: "#f2f7f8", borderRadius: 3, p: 2, width: "100%" }}>
             <Typography fontWeight={700}>{cohorte.postitulo.nombre}</Typography>

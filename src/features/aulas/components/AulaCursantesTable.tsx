@@ -35,6 +35,7 @@ import {
 } from "@/features/cursantes/model/types";
 
 interface Props {
+  puedeRevisarDocumentos?: boolean;
   data?: AulaCursanteRow[];
   aulaId: number;
   aulaNombre?: string;
@@ -43,7 +44,7 @@ interface Props {
 
 const emptyRows: AulaCursanteRow[] = [];
 
-export default function AulaCursantesTable({ data = emptyRows, aulaId, aulaNombre, onDeleted }: Props) {
+export default function AulaCursantesTable({ data = emptyRows, puedeRevisarDocumentos, aulaId, aulaNombre, onDeleted }: Props) {
   const router = useRouter();
   const [rows, setRows] = useState<AulaCursanteRow[]>(data);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -122,6 +123,9 @@ export default function AulaCursantesTable({ data = emptyRows, aulaId, aulaNombr
       headerName: "Documentacion",
       flex: 1.2,
       renderCell: (params) => {
+        if (!puedeRevisarDocumentos) {
+          return <Typography variant="body2">{getDocumentacionCursanteMeta(params.value).label}</Typography>;
+        }
         const opciones = ["VERIFICADA", "PENDIENTE", "NO_CORRESPONDE"].map((value) => {
           const meta = getDocumentacionCursanteMeta(value);
           return {

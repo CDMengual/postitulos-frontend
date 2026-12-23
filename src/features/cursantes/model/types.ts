@@ -45,6 +45,7 @@ export interface CursanteDetalleAula {
     | "distritoId"
     | "distrito"
   >;
+  puedeRevisarDocumentos?: boolean;
   inscripcionAula: {
     aulaId: number;
     aula?: {

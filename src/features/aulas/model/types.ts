@@ -1,6 +1,7 @@
 import { AulaCursanteRow, CursanteDetalleAula } from "@/features/cursantes/model/types";
 
 export interface Aula {
+  puedeRevisarDocumentos?: boolean;
   id: number;
   numero: number;
   codigo: string;

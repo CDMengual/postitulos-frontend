@@ -1,6 +1,9 @@
 "use client";
 
-import { Box, LinearProgress, ThemeProvider } from "@mui/material";
+import { useLayoutEffect } from "react";
+import { useDashboardDemo } from "@/features/dashboard/demo/mode";
+import { installDemo } from "@/features/dashboard/demo/adapter";
+import { Alert, Box, LinearProgress, ThemeProvider } from "@mui/material";
 import "@fontsource-variable/inter";
 import gestionTheme from "@/shared/theme/gestion";
 import Navbar from "@/shared/components/layout/Navbar";
@@ -10,6 +13,11 @@ import { SidebarProvider } from "@/shared/components/providers/SidebarProvider";
 
 function Shell({ children }: { children: React.ReactNode }) {
   const { loading: userLoading } = useUserContext();
+
+  const { dashboardDemo } = useDashboardDemo();
+  useLayoutEffect(() => {
+    if (dashboardDemo) return installDemo();
+  }, [dashboardDemo]);
 
   if (userLoading) {
     return <LinearProgress aria-label="Cargando sesion" />;
@@ -38,6 +46,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         <Navbar />
 
         <Box
+          key={dashboardDemo ? "demo" : "real"}
           component="main"
           sx={{
             flex: 1,
@@ -46,6 +55,12 @@ function Shell({ children }: { children: React.ReactNode }) {
             position: "relative",
           }}
         >
+          {dashboardDemo && (
+            <Alert severity="info" sx={{ mb: 2 }}>
+              Demo de solo lectura en cohortes, aulas, inscripciones y cursantes. Los usuarios y
+              catálogos siguen conectados a la base real.
+            </Alert>
+          )}
           {children}
         </Box>
       </Box>

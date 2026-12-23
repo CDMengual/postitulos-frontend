@@ -1,4 +1,5 @@
 "use client";
+import { useUserContext } from "@/shared/components/providers/UserProvider";
 import PersonCell from "@/shared/components/ui/PersonCell";
 
 import { useState } from "react";
@@ -23,6 +24,7 @@ interface Props {
 }
 
 export default function UsuariosTable({ data, loading, onEdit, onDelete }: Props) {
+  const { user } = useUserContext();
   const router = useRouter();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedRow, setSelectedRow] = useState<User | null>(null);
@@ -103,6 +105,11 @@ export default function UsuariosTable({ data, loading, onEdit, onDelete }: Props
       headerName: "Cuenta",
       width: 115,
       renderCell: ({ row }) => row.activo ? "Activa" : "Inactiva",
+    },
+    {
+      field: "ultimoAcceso", headerName: "Último ingreso", width: 170,
+      renderCell: ({ row }) => user?.rol === "ADMIN" && row.ultimoAcceso
+        ? new Date(row.ultimoAcceso).toLocaleString("es-AR", {dateStyle:"short",timeStyle:"short", timeZone:"America/Argentina/Buenos_Aires"}) : "—",
     },
     {
       field: "acciones",
