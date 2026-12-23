@@ -12,6 +12,7 @@ interface Props {
 export default function FormularioInfo({ cohorte }: Props) {
   return (
     <InscripcionInfo
+      campos={cohorte.formulario?.campos}
       postitulo={cohorte.postitulo}
       fechaInicioInscripcion={cohorte.fechaInicioInscripcion}
       fechaFinInscripcion={cohorte.fechaFinInscripcion}

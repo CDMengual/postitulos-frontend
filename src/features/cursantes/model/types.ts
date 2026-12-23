@@ -122,6 +122,7 @@ export interface AulaRef {
 }
 
 export interface CursanteFormData {
+  distritoId?: number | null;
   nombre: string;
   apellido: string;
   dni: string;

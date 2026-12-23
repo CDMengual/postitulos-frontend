@@ -2,6 +2,7 @@
 
 import Typography from "@mui/material/Typography";
 import { useFormDraft } from "@/shared/hooks/useFormDraft";
+import DistritoCursante from "@/features/cursantes/components/DistritoCursante";
 import FormDialog from "@/shared/components/ui/FormDialog";
 import DialogIcon from "@mui/icons-material/PersonOutline";
 import { useState } from "react";
@@ -125,6 +126,7 @@ export default function CursanteFormDialog({ open, onClose, onSaved, cursante }:
           value={form.dni}
           onChange={handleChange}
         />
+        {open && !cursante && <DistritoCursante value={form.distritoId} onChange={distritoId => setForm(prev => ({ ...prev, distritoId }))} />}
         <Typography variant="subtitle2">Contacto</Typography>
         <TextField
           required

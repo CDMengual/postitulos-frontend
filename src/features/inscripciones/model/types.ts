@@ -67,6 +67,7 @@ export interface InscripcionDetalle {
   listaEspera: boolean;
   condicionada: boolean;
   observaciones: string | null;
+  etiquetasFormulario?: Record<string,string>;
   datosFormulario: Record<string, unknown> | null;
   dniAdjuntoUrl: string | null;
   tituloAdjuntoUrl: string | null;

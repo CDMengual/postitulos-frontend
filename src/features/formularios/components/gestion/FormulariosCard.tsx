@@ -22,10 +22,11 @@ import { getPostituloColor } from "@/constants/postitulosColors";
 
 interface Props {
   data: Formulario[];
+  onEdit: (formulario: Formulario, copia: boolean) => void;
   onDelete: (formulario: Formulario) => void;
 }
 
-export default function FormulariosCard({ data, onDelete }: Props) {
+export default function FormulariosCard({ data, onDelete, onEdit }: Props) {
   const router = useRouter();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [menuFormulario, setMenuFormulario] = useState<Formulario | null>(null);
@@ -91,7 +92,7 @@ export default function FormulariosCard({ data, onDelete }: Props) {
               }
               subheader={f.descripcion || "Sin descripción"}
               action={
-                <IconButton onClick={(e) => handleMenuOpen(e, f)}>
+                <IconButton aria-label={"Acciones de " + f.nombre} onClick={(e) => handleMenuOpen(e, f)}>
                   <MoreVertIcon />
                 </IconButton>
               }
@@ -103,6 +104,8 @@ export default function FormulariosCard({ data, onDelete }: Props) {
                 color="default"
                 size="small"
               />
+              {f.bloqueado && <Chip sx={{ml:1}} size="small" label="Con inscripciones · solo lectura" />}
+              {!!f.cohortes?.length && <Chip sx={{ml:1}} size="small" label={"Cohortes vinculadas · " + f.cohortes.length} />}
             </CardContent>
           </Card>
         ))}
@@ -118,7 +121,15 @@ export default function FormulariosCard({ data, onDelete }: Props) {
           Ver detalle
         </MenuItem>
 
-        <MenuItem
+        <MenuItem disabled={menuFormulario?.bloqueado} onClick={() => {
+          if (menuFormulario) onEdit(menuFormulario,false);
+          handleMenuClose();
+        }}>Editar</MenuItem>
+        <MenuItem onClick={() => {
+          if (menuFormulario) onEdit(menuFormulario,true);
+          handleMenuClose();
+        }}>Duplicar</MenuItem>
+        <MenuItem disabled={!!menuFormulario?.cohortes?.length}
           onClick={() => {
             if (menuFormulario) {
               onDelete(menuFormulario);

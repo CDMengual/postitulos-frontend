@@ -21,7 +21,7 @@ import { SyntheticEvent, useEffect, useState } from "react";
 import { createAula, createAulasMassive, getAulaFormDependencies } from "@/features/aulas/api";
 import { AulaFormData, AulaMassiveFormData } from "@/features/aulas/model/types";
 import { useUserContext } from "@/shared/components/providers/UserProvider";
-import { User } from "@/features/usuarios/model/types";
+import { User, institutosDe } from "@/features/usuarios/model/types";
 import { Cohorte } from "@/features/cohortes/model/types";
 import { appToast } from "@/shared/lib/toast";
 
@@ -39,6 +39,15 @@ export default function AulaFormDialog({ open, onClose, onSaved }: Props) {
   const [loading, setLoading] = useState(false);
   const [cohortes, setCohortes] = useState<Cohorte[]>([]);
   const [referentes, setReferentes] = useState<User[]>([]);
+  const opciones = (user?.rol === "ADMIN" ? referentes : user ? [user] : [])
+    .filter((u) => u.activo !== false)
+    .flatMap((u) =>
+      institutosDe(u).map((i) => ({
+        id: u.id,
+        institutoId: i.id,
+        label: u.apellido + ", " + u.nombre + " · " + i.nombre,
+      }))
+    );
   const [form, setForm] = useState<AulaFormData>({ cohorteId: "", referenteId: "" });
   const [massive, setMassive] = useState<AulaMassiveFormData>({
     cohorteId: "",
@@ -51,13 +60,13 @@ export default function AulaFormDialog({ open, onClose, onSaved }: Props) {
     if (!open) return;
 
     const loadDependencies = async () => {
-      const data = await getAulaFormDependencies();
+      const data = await getAulaFormDependencies(user?.rol === "ADMIN");
       setCohortes(data.cohortes);
       setReferentes(data.referentes);
     };
 
     void loadDependencies();
-  }, [open]);
+  }, [open, user?.rol]);
 
   const handleTabChange = (_: SyntheticEvent, newValue: TabValue) => {
     setTab(newValue);
@@ -81,7 +90,14 @@ export default function AulaFormDialog({ open, onClose, onSaved }: Props) {
   const handleCreateIndividual = async () => {
     setLoading(true);
     try {
-      await createAula(form);
+      await createAula({
+        ...form,
+        institutoId:
+          form.institutoId ??
+          (user?.rol === "REFERENTE" && opciones.length === 1
+            ? opciones[0].institutoId
+            : undefined),
+      });
       onSaved();
       onClose();
     } catch {
@@ -140,7 +156,11 @@ export default function AulaFormDialog({ open, onClose, onSaved }: Props) {
               loading={loading}
               variant="contained"
               onClick={handleCreateIndividual}
-              disabled={loading}
+              disabled={
+                loading ||
+                !form.cohorteId ||
+                (!form.institutoId && !(user?.rol === "REFERENTE" && opciones.length === 1))
+              }
             >
               Crear aula
             </Button>
@@ -188,21 +208,24 @@ export default function AulaFormDialog({ open, onClose, onSaved }: Props) {
               ))}
             </TextField>
 
-            {user?.rol === "ADMIN" && (
-              <Autocomplete
-                options={referentes}
-                getOptionLabel={(option) =>
-                  `${option.nombre} ${option.apellido} - ${option.instituto?.nombre ?? "Sin instituto"}`
-                }
-                value={
-                  referentes.find((referente) => referente.id === Number(form.referenteId)) || null
-                }
-                onChange={(_, value) =>
-                  setForm((prev) => ({ ...prev, referenteId: value ? value.id : "" }))
-                }
-                renderInput={(params) => <TextField {...params} label="Referente" fullWidth />}
-              />
-            )}
+            <Autocomplete
+              options={opciones}
+              getOptionKey={(o) => o.id + "-" + o.institutoId}
+              isOptionEqualToValue={(a, b) => a.id === b.id && a.institutoId === b.institutoId}
+              value={
+                opciones.find(
+                  (o) => o.id === form.referenteId && o.institutoId === form.institutoId
+                ) ?? (user?.rol === "REFERENTE" && opciones.length === 1 ? opciones[0] : null)
+              }
+              onChange={(_, v) =>
+                setForm((prev) => ({
+                  ...prev,
+                  referenteId: v?.id ?? "",
+                  institutoId: v?.institutoId,
+                }))
+              }
+              renderInput={(p) => <TextField {...p} label="Referente e instituto" required />}
+            />
           </>
         )}
 
@@ -242,26 +265,34 @@ export default function AulaFormDialog({ open, onClose, onSaved }: Props) {
                 {massive.distribucion.map((item, index) => (
                   <Stack key={index} direction="row" alignItems="center" spacing={2}>
                     <Autocomplete
-                      options={referentes}
-                      sx={{ flex: 1 }}
-                      getOptionLabel={(option) =>
-                        `${option.nombre} ${option.apellido} - ${option.instituto?.nombre ?? "Sin instituto"}`
+                      options={opciones}
+                      getOptionKey={(o) => o.id + "-" + o.institutoId}
+                      isOptionEqualToValue={(a, b) =>
+                        a.id === b.id && a.institutoId === b.institutoId
                       }
+                      sx={{ flex: 1 }}
                       value={
-                        referentes.find((referente) => referente.id === Number(item.referenteId)) ||
-                        null
+                        opciones.find(
+                          (o) => o.id === item.referenteId && o.institutoId === item.institutoId
+                        ) ?? null
                       }
                       onChange={(_, value) =>
                         setMassive((prev) => ({
                           ...prev,
                           distribucion: prev.distribucion.map((row, rowIndex) =>
                             rowIndex === index
-                              ? { ...row, referenteId: value ? value.id : "" }
+                              ? {
+                                  ...row,
+                                  institutoId: value?.institutoId,
+                                  referenteId: value ? value.id : "",
+                                }
                               : row
                           ),
                         }))
                       }
-                      renderInput={(params) => <TextField {...params} label="Referente" />}
+                      renderInput={(params) => (
+                        <TextField {...params} label="Referente e instituto" />
+                      )}
                     />
                     <TextField
                       type="number"

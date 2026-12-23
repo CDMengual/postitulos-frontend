@@ -27,7 +27,7 @@ const zone = "America/Argentina/Buenos_Aires";
 const localDate = new Intl.DateTimeFormat("sv-SE", { timeZone: zone });
 const localTime = new Intl.DateTimeFormat("es-AR", { timeZone: zone, hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
-const routes: Record<string,string> = { Inscripciones: "inscripciones", Usuarios: "usuarios",
+const routes: Record<string,string> = { Formularios: "formularios", Inscripciones: "inscripciones", Usuarios: "usuarios",
   Cursantes: "cursantes", Aulas: "aulas", Cohortes: "cohortes", Postítulos: "postitulos" };
 
 function demo(filters: Filters, page: number, limit: number): Result {

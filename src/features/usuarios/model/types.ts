@@ -24,12 +24,14 @@ export interface User {
   celular: string | null;
   rol: UserRole;
   institutoId?: number | null;
+  institutosAdicionales?: UserInstitute[];
   instituto?: UserInstitute | null;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface UsuarioFormData {
+  institutoIds?: number[];
   nombre: string;
   apellido: string;
   dni: string;
@@ -43,4 +45,8 @@ export interface UsuarioFormData {
 export interface UsuarioFormInstitutoOption {
   id: number;
   nombre: string;
+}
+
+export function institutosDe(user: User) {
+  return [...(user.instituto ? [user.instituto] : []), ...(user.institutosAdicionales ?? [])];
 }

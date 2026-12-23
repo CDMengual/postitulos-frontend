@@ -20,5 +20,5 @@ export async function saveCursante(form: CursanteFormData, cursante?: Cursante |
     return;
   }
 
-  await api.post("/cursantes", payload);
+  await api.post("/cursantes", { ...payload, distritoId: form.distritoId ?? null });
 }

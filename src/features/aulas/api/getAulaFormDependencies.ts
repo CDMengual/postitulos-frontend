@@ -8,14 +8,14 @@ interface DataResponse<T> {
   data: T;
 }
 
-export async function getAulaFormDependencies() {
+export async function getAulaFormDependencies(admin:boolean) {
   const [cohortesRes, referentesRes] = await Promise.all([
     api.get<DataResponse<Cohorte[]>>("/cohortes"),
-    api.get<DataResponse<User[]>>("/users?rol=REFERENTE"),
+    admin ? api.get<DataResponse<User[]>>("/users?rol=REFERENTE") : null,
   ]);
 
   return {
     cohortes: cohortesRes.data.data,
-    referentes: referentesRes.data.data,
+    referentes: referentesRes?.data.data??[],
   };
 }

@@ -7,6 +7,7 @@ export default function FormularioInfoCard({ formulario }: { formulario: Formula
   const cohorte = formulario.cohortes?.[0];
   return (
     <InscripcionInfo
+      campos={formulario.campos}
       postitulo={formulario.postitulo}
       fechaInicioInscripcion={cohorte?.fechaInicioInscripcion}
       fechaFinInscripcion={cohorte?.fechaFinInscripcion}

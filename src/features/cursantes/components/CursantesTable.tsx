@@ -74,7 +74,7 @@ export default function CursantesTable({
       sortable: false,
       valueGetter: (_, row: Cursante) => `${row.apellido}, ${row.nombre}`,
     },
-    { field: "dni", headerName: "DNI", flex: 1 },
+    { field: "dni", headerName: "DNI", flex: 1, minWidth: 120 },
     {
       field: "celular",
       headerName: "Celular",
@@ -101,12 +101,28 @@ export default function CursantesTable({
   ];
 
   const handlePaginationModelChange = (model: GridPaginationModel) => {
-    onPageChange(model.page + 1, model.pageSize);
+    onPageChange(model.pageSize === pageSize ? model.page + 1 : 1, model.pageSize);
   };
 
   return (
-    <Box sx={{ width: "100%", maxHeight: 600 }}>
+    <Box
+      sx={{
+        width: "100%",
+        minWidth: 0,
+        display: "flex",
+        flexDirection: "column",
+        maxHeight: { xs: "clamp(360px, 75dvh, 760px)", md: "max(760px, 75dvh)" },
+      }}
+    >
       <DataGrid
+        sx={{
+          "& .MuiTablePagination-toolbar": {
+            px: { xs: 0.5, sm: 2 },
+            "& .MuiTablePagination-selectLabel": { display: { xs: "none", sm: "block" } },
+            "& .MuiTablePagination-input": { display: "inline-flex", mx: { xs: 0.5, sm: 2 } },
+            "& .MuiTablePagination-actions": { ml: { xs: 0, sm: 2 } },
+          },
+        }}
         rowHeight={64}
         initialState={{ columns: { columnVisibilityModel: { email: false } } }}
         rows={data}

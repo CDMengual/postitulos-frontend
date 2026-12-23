@@ -1,5 +1,6 @@
 "use client";
 
+import DistritoCursante from "@/features/cursantes/components/DistritoCursante";
 import FormDialog from "@/shared/components/ui/FormDialog";
 import DialogIcon from "@mui/icons-material/GroupAddOutlined";
 import {
@@ -206,6 +207,7 @@ export default function AulaCursanteAddDialog({ open, onClose, aulaId, onCreated
               onChange={handleChange}
               required
             />
+            <DistritoCursante value={form.distritoId} onChange={distritoId => setForm(prev => ({ ...prev, distritoId }))} />
             <TextField name="email" label="Email" value={form.email} onChange={handleChange} />
             <TextField
               name="celular"

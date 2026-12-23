@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import PageHeader from "@/shared/components/ui/PageHeader";
 import DataTableCard from "@/shared/components/ui/DataTableCard";
 import FilterBar from "@/shared/components/ui/FilterBar";
@@ -15,13 +16,10 @@ import ContentLoading from "@/shared/components/ui/ContentLoading";
 import { appToast } from "@/shared/lib/toast";
 
 export default function FormulariosPage() {
+  const router = useRouter();
   const { formularios, loading, removeFormulario } = useFormularios();
   const [selected, setSelected] = useState<Formulario | null>(null);
   const [openConfirm, setOpenConfirm] = useState(false);
-
-  const handleCreate = () => {
-    setSelected(null);
-  };
 
   const handleDelete = (formulario: Formulario) => {
     setSelected(formulario);
@@ -62,7 +60,7 @@ export default function FormulariosPage() {
             disableElevation
             sx={{ minHeight: 40 }}
             startIcon={<AddIcon />}
-            onClick={handleCreate}
+            onClick={() => router.push("/gestion/formularios/nuevo")}
           >
             Crear formulario
           </Button>
@@ -98,7 +96,15 @@ export default function FormulariosPage() {
       {loading && filtered.length === 0 ? (
         <ContentLoading variant="list" label="Cargando formularios" />
       ) : (
-        filtered.length > 0 && <FormulariosCard data={filtered} onDelete={handleDelete} />
+        filtered.length > 0 && (
+          <FormulariosCard
+            data={filtered}
+            onEdit={(source, copia) =>
+              router.push(`/gestion/formularios/${source.id}/${copia ? "duplicar" : "editar"}`)
+            }
+            onDelete={handleDelete}
+          />
+        )
       )}
 
       <ConfirmDialog

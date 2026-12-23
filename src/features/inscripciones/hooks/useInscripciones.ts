@@ -197,13 +197,12 @@ export function useInscripciones({ user, initialCohorteId = "" }: UseInscripcion
 
   const visibleCohortes = useMemo(() => {
     if (!isReferente) return cohortes;
-    const institutoId = user?.institutoId;
-    if (!institutoId) return [];
+    const ids = new Set([user?.institutoId, ...(user?.institutosAdicionales??[]).map(i=>i.id)]);
 
     return cohortes.filter((cohorte) =>
-      (cohorte.institutos ?? []).some((instituto) => instituto.id === institutoId)
+      (cohorte.institutos ?? []).some((instituto) => ids.has(instituto.id))
     );
-  }, [cohortes, isReferente, user?.institutoId]);
+  }, [cohortes, isReferente, user]);
 
   const filteredCohortes = useMemo(
     () => visibleCohortes.filter((cohorte) => !estadoCohorte || cohorte.estado === estadoCohorte),

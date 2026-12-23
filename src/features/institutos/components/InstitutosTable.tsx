@@ -45,6 +45,16 @@ export default function InstitutosTable({ data, loading, onEdit, onDelete }: Pro
     { field: "nombre", headerName: "Instituto", flex: 1, minWidth: 200 },
     { field: "distritoNombre", headerName: "Distrito", flex: 1, minWidth: 150 },
     {
+      field: "referentes",
+      headerName: "Referentes",
+      flex: 1.5,
+      minWidth: 220,
+      valueGetter: (_, row: EditableInstituto) =>
+        row.referentes
+          ?.map((r) => r.apellido + ", " + r.nombre + (r.activo ? "" : " (inactivo)"))
+          .join(" · ") || "Sin asignar",
+    },
+    {
       field: "acciones",
       headerName: "Acciones",
       sortable: false,

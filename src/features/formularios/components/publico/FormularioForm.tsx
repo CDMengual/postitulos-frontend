@@ -39,7 +39,7 @@ import { appToast } from "@/shared/lib/toast";
 interface Props {
   onStatus?: (status: "idle" | "dirty" | "sending") => void;
   formulario: Formulario;
-  cohorte: CohortePublica;
+  cohorte?: CohortePublica;
 }
 
 interface FormDataState {
@@ -169,7 +169,7 @@ export default function FormularioForm({ formulario, cohorte, onStatus }: Props)
   };
 
   const handleSubmit = async () => {
-    if (!isFormComplete) return;
+    if (!cohorte || !isFormComplete) return;
 
     const nombre = getTopLevelValue("nombre");
     const apellido = getTopLevelValue("apellido");
@@ -249,8 +249,8 @@ export default function FormularioForm({ formulario, cohorte, onStatus }: Props)
             {submitted === "LISTA_ESPERA" ? "Quedaste en lista de espera" : "Recibimos tu inscripci\u00f3n"}
           </Typography>
           <Box sx={{ bgcolor: "#f2f7f8", borderRadius: 3, p: 2, width: "100%" }}>
-            <Typography fontWeight={700}>{cohorte.postitulo.nombre}</Typography>
-            <Typography color="text.secondary">Cohorte {cohorte.anio}</Typography>
+            <Typography fontWeight={700}>{cohorte?.postitulo.nombre}</Typography>
+            <Typography color="text.secondary">Cohorte {cohorte?.anio}</Typography>
           </Box>
           <Typography component="h3" variant="h6">
             Próximos pasos
@@ -540,13 +540,13 @@ export default function FormularioForm({ formulario, cohorte, onStatus }: Props)
               variant="contained"
               disableElevation
               sx={{ minHeight: 46, color: "#082d36" }}
-              disabled={!isFormComplete || submitting}
+              disabled={!cohorte || !isFormComplete || submitting}
               onClick={handleSubmit}
             >
               {submitting ? (
                 <CircularProgress size={16} color="inherit" />
               ) : (
-                "Enviar preinscripción"
+                cohorte ? "Enviar preinscripción" : "Vista previa · envío deshabilitado"
               )}
             </Button>
           </Stack>
@@ -563,8 +563,8 @@ export default function FormularioForm({ formulario, cohorte, onStatus }: Props)
         actions={null}
       >
         <Typography mb={1.5}>
-          Ya hay una inscripción con este DNI para {cohorte.postitulo.nombre} (cohorte{" "}
-          {cohorte.anio}).
+          Ya hay una inscripción con este DNI para {cohorte?.postitulo.nombre} (cohorte{" "}
+          {cohorte?.anio}).
         </Typography>
         <Typography>
           Si necesitás corregir algún dato, escribinos a <ContactLink />.

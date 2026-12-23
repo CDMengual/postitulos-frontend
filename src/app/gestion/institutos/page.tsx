@@ -59,7 +59,7 @@ export default function InstitutosPage() {
     if (!query) return institutos;
     return institutos.filter((instituto) =>
       normalizeSearch(
-        [instituto.nombre, instituto.distritoNombre, instituto.regionId].join(" ")
+        [instituto.nombre, instituto.distritoNombre, instituto.regionId,...(instituto.referentes??[]).map(r=>r.nombre+" "+r.apellido)].join(" ")
       ).includes(query)
     );
   }, [institutos, search]);
@@ -102,7 +102,7 @@ export default function InstitutosPage() {
             onReset={search ? () => setSearch("") : undefined}
           >
             <SearchField
-              placeholder="Buscar por instituto, distrito o región"
+              placeholder="Buscar por instituto, referente, distrito o región"
               value={search}
               onChange={setSearch}
             />

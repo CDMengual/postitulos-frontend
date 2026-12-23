@@ -9,7 +9,10 @@ import PostituloDocuments, {
 } from "@/features/postitulos/components/PostituloDocuments";
 import { formatDate } from "@/shared/lib/date";
 
+import type { CampoFormulario } from "../model/types";
+
 interface Props {
+  campos?: CampoFormulario[];
   postitulo?: Partial<Postitulo> | null;
   fechaInicioInscripcion?: string | null;
   fechaFinInscripcion?: string | null;
@@ -47,11 +50,13 @@ function Requirements({ title, items }: { title: string; items: string[] }) {
 
 export default function InscripcionInfo({
   postitulo,
+  campos,
   fechaInicioInscripcion,
   fechaFinInscripcion,
 }: Props) {
-  const excluyentes = postitulo?.requisitos?.excluyentes ?? [];
-  const prioritarios = postitulo?.requisitos?.prioritarios ?? [];
+  const personalizadas = campos?.some(c => c.id === "dni" && c.reglas === "formulario");
+  const excluyentes = personalizadas ? (campos??[]).filter(c=>c.excluyente).map(c=>c.label) : postitulo?.requisitos?.excluyentes ?? [];
+  const prioritarios = personalizadas ? (campos??[]).filter(c=>c.prioritario).flatMap(c=>c.options??[]) : postitulo?.requisitos?.prioritarios ?? [];
   const date = (value: string) => formatDate(value, "short", { timeZone: "UTC" });
   const periodo =
     fechaInicioInscripcion && fechaFinInscripcion

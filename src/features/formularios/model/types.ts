@@ -16,11 +16,15 @@ export interface CampoFormulario {
   required?: boolean;
   options?: string[];
   multiple?: boolean;
+  reglas?: "formulario" | "postitulo";
+  excluyente?: boolean;
+  prioritario?: boolean;
   dynamic?: boolean;
   source?: string;
 }
 
 export interface Formulario {
+  bloqueado?: boolean;
   id: number;
   nombre: string;
   descripcion?: string;

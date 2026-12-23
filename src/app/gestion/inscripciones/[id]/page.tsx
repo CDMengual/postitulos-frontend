@@ -343,7 +343,7 @@ function Ficha({ id }: { id: number }) {
                 {datosFormularioEntries.map(([key, value]) => (
                   <Box key={key}>
                     <Typography variant="body2" color="text.secondary">
-                      {formatFieldLabel(key)}
+                      {inscripcion.etiquetasFormulario?.[key] ?? formatFieldLabel(key)}
                     </Typography>
                     <RenderFieldValue value={value} />
                   </Box>

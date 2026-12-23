@@ -1,4 +1,5 @@
 import {
+  QueryStatsOutlined,
   HistoryOutlined,
   HomeOutlined,
   SchoolOutlined,
@@ -89,6 +90,12 @@ export const menuGroups: MenuGroup[] = [
         path: "/gestion/usuarios",
         roles: ["ADMIN"],
         icon: PersonOutlined,
+      },
+      {
+        label: "Seguimiento",
+        path: "/gestion/seguimiento",
+        roles: ["ADMIN"],
+        icon: QueryStatsOutlined,
       },
       {
         label: "Auditoría",

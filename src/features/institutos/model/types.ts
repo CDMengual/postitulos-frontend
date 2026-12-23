@@ -1,4 +1,6 @@
+export type Referente = {id:number;nombre:string;apellido:string;activo:boolean};
 export interface Instituto {
+  referentes?: Referente[];
   id: number;
   nombre: string;
   distritoNombre: string | null;

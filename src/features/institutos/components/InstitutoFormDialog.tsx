@@ -1,5 +1,9 @@
 "use client";
 
+import api from "@/shared/api/client";
+import { isAxiosError } from "axios";
+import type { Referente } from "../model/types";
+
 import { useFormDraft } from "@/shared/hooks/useFormDraft";
 import FormDialog from "@/shared/components/ui/FormDialog";
 import DialogIcon from "@mui/icons-material/AccountBalanceOutlined";
@@ -19,6 +23,7 @@ interface Props {
 const initialFormState: InstitutoFormData = {
   nombre: "",
   distritoId: null,
+  referenteIds: [],
 };
 
 const normalizeText = (value: string) =>
@@ -30,6 +35,25 @@ const normalizeText = (value: string) =>
 
 export default function InstitutoFormDialog({ open, onClose, onSaved, instituto }: Props) {
   const [distritos, setDistritos] = useState<Distrito[]>([]);
+  const [referentes, setReferentes] = useState<Referente[] | null>();
+  useEffect(() => {
+    if (!open) return;
+    const controller = new AbortController();
+    api
+      .get<{ data: Referente[] }>("/institutos/referentes", { signal: controller.signal })
+      .then((r) => {
+        if (!controller.signal.aborted) setReferentes(r.data.data);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setReferentes(null);
+      });
+    return () => controller.abort();
+  }, [open]);
+  const opciones = [
+    ...new Map(
+      [...(instituto?.referentes ?? []), ...(referentes ?? [])].map((r) => [r.id, r])
+    ).values(),
+  ];
   const getInitial = (): InstitutoFormData => {
     if (!instituto) return initialFormState;
     const rawDistritoId =
@@ -40,6 +64,7 @@ export default function InstitutoFormDialog({ open, onClose, onSaved, instituto 
       rawDistritoId === null || rawDistritoId === undefined ? null : Number(rawDistritoId);
 
     const initial = {
+      referenteIds: (instituto.referentes ?? []).map((r) => r.id),
       nombre: instituto.nombre ?? "",
       distritoId: Number.isNaN(distritoId) ? null : distritoId,
     };
@@ -89,14 +114,14 @@ export default function InstitutoFormDialog({ open, onClose, onSaved, instituto 
 
     try {
       setLoading(true);
-      await saveInstituto(form, instituto?.id);
+      await saveInstituto(form, instituto?.id, original.referenteIds);
       appToast.success(
         instituto?.id ? "Instituto actualizado con exito" : "Instituto creado con exito"
       );
       onSaved();
       onClose();
-    } catch {
-      appToast.error();
+    } catch (err) {
+      appToast.error(isAxiosError(err) ? err.response?.data?.message : undefined);
     } finally {
       setLoading(false);
     }
@@ -111,7 +136,10 @@ export default function InstitutoFormDialog({ open, onClose, onSaved, instituto 
       busy={loading}
       dirty={dirty}
       onClose={onClose}
-      onExited={reset}
+      onExited={() => {
+        reset();
+        setReferentes(undefined);
+      }}
       maxWidth="sm"
       actions={
         <>
@@ -156,6 +184,33 @@ export default function InstitutoFormDialog({ open, onClose, onSaved, instituto 
             />
           )}
           isOptionEqualToValue={(option, value) => option.id === value.id}
+        />
+        <Autocomplete
+          multiple
+          options={opciones}
+          loading={referentes === undefined}
+          disabled={!referentes}
+          getOptionLabel={(r) =>
+            r.apellido + ", " + r.nombre + " #" + r.id + (r.activo ? "" : " (inactivo)")
+          }
+          getOptionDisabled={(r) => !r.activo}
+          isOptionEqualToValue={(a, b) => a.id === b.id}
+          value={opciones.filter((r) => form.referenteIds.includes(r.id))}
+          onChange={(_, items) =>
+            setForm((prev) => ({ ...prev, referenteIds: items.map((r) => r.id) }))
+          }
+          noOptionsText="Sin coincidencias"
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              label="Referentes (opcional)"
+              helperText={
+                referentes === null
+                  ? "No se pudo cargar el listado de referentes."
+                  : "Podés elegir varios. Cada referente conserva sus otros institutos. Cambiar la asignación modifica el acceso a inscripciones y cierra su sesión."
+              }
+            />
+          )}
         />
       </Stack>
     </FormDialog>

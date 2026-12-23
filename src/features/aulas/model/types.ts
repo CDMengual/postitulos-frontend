@@ -32,10 +32,12 @@ export interface Aula {
 export interface AulaFormData {
   cohorteId: string;
   referenteId: number | "";
+  institutoId?: number;
 }
 
 export interface AulaMassiveDistribution {
   referenteId: number | "";
+  institutoId?: number;
   cantidad: number;
 }
 

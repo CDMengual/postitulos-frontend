@@ -12,6 +12,7 @@ export async function createAulasMassive(form: AulaMassiveFormData): Promise<str
     total: form.total,
     distribucion: form.distribucion.map((item) => ({
       referenteId: item.referenteId,
+      institutoId: item.institutoId,
       cantidad: item.cantidad,
     })),
   });

@@ -14,7 +14,7 @@ import {
 } from "@mui/icons-material";
 import Pill from "@/shared/components/ui/Pill";
 import { getRolMeta } from "@/constants/pillColor";
-import { User } from "@/features/usuarios/model/types";
+import { User, institutosDe } from "@/features/usuarios/model/types";
 
 interface Props {
   data: User[];
@@ -81,14 +81,14 @@ export default function UsuariosTable({ data, loading, onEdit, onDelete }: Props
       headerName: "Instituto",
       flex: 0.8,
       minWidth: 100,
-      valueGetter: (_, row: User) => row.instituto?.nombre || "-",
+      valueGetter: (_, row: User) => institutosDe(row).map(i=>i.nombre).join(" · ") || "-",
     },
     {
       field: "distrito",
       headerName: "Distrito",
       flex: 1,
       minWidth: 120,
-      valueGetter: (_, row: User) => row.instituto?.distrito?.nombre || "-",
+      valueGetter: (_, row: User) => [...new Set(institutosDe(row).map(i=>i.distrito?.nombre))].join(" · ") || "-",
     },
     {
       field: "rol",

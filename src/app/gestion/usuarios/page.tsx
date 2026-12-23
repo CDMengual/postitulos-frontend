@@ -59,6 +59,7 @@ export default function UsuariosPage() {
           usuario.dni,
           usuario.email,
           usuario.instituto?.nombre,
+          ...(usuario.institutosAdicionales??[]).map(i=>i.nombre),
         ].join(" ")
       ).includes(query)
     );
@@ -70,6 +71,8 @@ export default function UsuariosPage() {
         title="Usuarios"
         description="Administrá las cuentas, los roles y los institutos asignados."
         actions={
+          <Stack direction="row" flexWrap="wrap" gap={1}>
+          <Button href="/gestion/seguimiento" variant="outlined">Seguimiento</Button>
           <Button
             variant="contained"
             disableElevation
@@ -79,6 +82,7 @@ export default function UsuariosPage() {
           >
             Crear usuario
           </Button>
+          </Stack>
         }
       />
       <DataTableCard

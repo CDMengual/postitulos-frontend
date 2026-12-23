@@ -127,3 +127,20 @@ export function demoRead(path: string, params: Params = {}) {
 export function demoAuditCase() {
   return (records ??= buildRecords()).inscriptos[0];
 }
+
+export function demoSeguimiento() {
+  const { cohortes } = records ??= buildRecords();
+  const carga = cohortes.map(c => ({
+    institutoId: c.institutos[0].id, instituto: c.institutos[0].nombre, cohorteId: c.id,
+    cohorte: c.postitulo.nombre + " · " + c.nombre, verificadas: c.stats.cursantes,
+    pendientes: c.stats.inscriptos - c.stats.cursantes, exentas: 0,
+  }));
+  const institutos = [...new Map(carga.map(c => [c.institutoId,c])).values()];
+  const referentes = [...institutos, institutos[0]].map((c,i) => ({
+    id: i+2, nombre: "Referente Demo " + (i+1), institutoId: c.institutoId, instituto: c.instituto,
+    activo: true, ultimoAcceso: i === 1 ? null : new Date(Date.now() - (i+1)*3600000).toISOString(),
+    ingresos: i === 1 ? 0 : i+1, casos: i === 1 ? 0 : i*3+1,
+    revisiones: i === 1 ? 0 : i*4+1, verificadas: i === 1 ? 0 : i+1,
+  }));
+  return { carga, referentes };
+}

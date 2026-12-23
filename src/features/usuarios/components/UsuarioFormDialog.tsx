@@ -4,7 +4,7 @@ import Typography from "@mui/material/Typography";
 import { useFormDraft } from "@/shared/hooks/useFormDraft";
 import FormDialog from "@/shared/components/ui/FormDialog";
 import DialogIcon from "@mui/icons-material/PersonOutline";
-import { Button, TextField, Stack, MenuItem, CircularProgress } from "@mui/material";
+import { Autocomplete, Button, TextField, Stack, MenuItem, CircularProgress } from "@mui/material";
 import { useEffect, useState } from "react";
 import { appToast } from "@/shared/lib/toast";
 import { createUsuario, listInstitutos, updateUsuario } from "@/features/usuarios/api";
@@ -26,6 +26,7 @@ const INITIAL_FORM: UsuarioFormData = {
   rol: "REFERENTE",
   password: "",
   institutoId: null,
+  institutoIds: [],
 };
 
 export default function UsuarioFormDialog({ open, onClose, onSaved, user }: Props) {
@@ -40,6 +41,10 @@ export default function UsuarioFormDialog({ open, onClose, onSaved, user }: Prop
         rol: user.rol,
         password: "",
         institutoId: user.institutoId ?? null,
+        institutoIds: [
+          ...(user.institutoId ? [user.institutoId] : []),
+          ...(user.institutosAdicionales ?? []).map((i) => i.id),
+        ],
       }
     : INITIAL_FORM;
   const { form, setForm, dirty, reset } = useFormDraft(original);
@@ -89,11 +94,20 @@ export default function UsuarioFormDialog({ open, onClose, onSaved, user }: Prop
     try {
       setLoading(true);
 
+      const payload = { ...form };
+      if (
+        form.rol !== "REFERENTE" ||
+        (user &&
+          user.rol === form.rol &&
+          JSON.stringify(form.institutoIds) === JSON.stringify(original.institutoIds))
+      )
+        delete payload.institutoIds;
+      if (form.rol === "REFERENTE") delete payload.institutoId;
       if (user) {
-        await updateUsuario(user.id, form);
+        await updateUsuario(user.id, payload);
         appToast.success("Usuario actualizado con éxito");
       } else {
-        await createUsuario(form);
+        await createUsuario(payload);
         appToast.success("Usuario creado con éxito");
       }
 
@@ -187,21 +201,41 @@ export default function UsuarioFormDialog({ open, onClose, onSaved, user }: Prop
           <MenuItem value="ADMIN">Admin</MenuItem>
           <MenuItem value="REFERENTE">Referente</MenuItem>
         </TextField>
-        <TextField
-          select
-          label="Instituto"
-          name="institutoId"
-          value={form.institutoId ?? ""}
-          onChange={handleChange}
-          fullWidth
-        >
-          <MenuItem value="">Sin asignar</MenuItem>
-          {institutos.map((instituto) => (
-            <MenuItem key={instituto.id} value={instituto.id}>
-              {instituto.nombre}
-            </MenuItem>
-          ))}
-        </TextField>
+        {form.rol === "REFERENTE" ? (
+          <Autocomplete
+            multiple
+            options={institutos}
+            getOptionLabel={(i) => i.nombre}
+            isOptionEqualToValue={(a, b) => a.id === b.id}
+            value={(form.institutoIds ?? []).flatMap((id) => institutos.filter((i) => i.id === id))}
+            onChange={(_, items) =>
+              setForm((prev) => ({ ...prev, institutoIds: items.map((i) => i.id) }))
+            }
+            renderInput={(p) => (
+              <TextField
+                {...p}
+                label="Institutos (opcional)"
+                helperText="Podés seleccionar más de un instituto."
+              />
+            )}
+          />
+        ) : (
+          <TextField
+            select
+            label="Instituto"
+            name="institutoId"
+            value={form.institutoId ?? ""}
+            onChange={handleChange}
+            fullWidth
+          >
+            <MenuItem value="">Sin asignar</MenuItem>
+            {institutos.map((instituto) => (
+              <MenuItem key={instituto.id} value={instituto.id}>
+                {instituto.nombre}
+              </MenuItem>
+            ))}
+          </TextField>
+        )}
         {!user ? (
           <TextField
             label="Contraseña"

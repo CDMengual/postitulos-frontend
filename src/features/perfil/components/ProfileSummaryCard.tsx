@@ -4,7 +4,7 @@ import { Button, Card, CardContent, Chip, Divider, Stack, Typography } from "@mu
 import Pill from "@/shared/components/ui/Pill";
 import { getRolMeta } from "@/constants/pillColor";
 import EditIcon from "@mui/icons-material/Edit";
-import { User } from "@/features/usuarios/model/types";
+import { User, institutosDe } from "@/features/usuarios/model/types";
 
 interface Props {
   user: User;
@@ -30,9 +30,7 @@ export default function ProfileSummaryCard({ user, onEdit }: Props) {
 
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap justifyContent="center">
             <Pill {...getRolMeta(user.rol)} />
-            {user.instituto?.nombre && (
-              <Chip label={user.instituto.nombre} variant="outlined" size="small" />
-            )}
+            {institutosDe(user).map(i=><Chip key={i.id} label={i.nombre} variant="outlined" size="small" />)}
           </Stack>
 
           <Divider />

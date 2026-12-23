@@ -1,6 +1,7 @@
 "use client";
 
 import { useDashboardDemo } from "@/features/dashboard/demo/mode";
+import { institutosDe } from "@/features/usuarios/model/types";
 import { panelStyle } from "@/shared/theme/gestion";
 import DetailHeader from "@/shared/components/ui/DetailHeader";
 import ContentLoading from "@/shared/components/ui/ContentLoading";
@@ -134,25 +135,25 @@ export default function UserDetailPage() {
           </Card>
         )}
 
-        {user.instituto ? (
-          <Card sx={{ mt: 4 }}>
+        {institutosDe(user).map(instituto=>(
+          <Card key={instituto.id} sx={{ mt: 4 }}>
             <CardHeader title={<Typography className="cardTitle">Instituto</Typography>} />
             <Divider />
             <CardContent sx={{ mt: 2 }}>
               <Stack spacing={1}>
                 <Typography>
-                  <strong>Nombre:</strong> {user.instituto.nombre}
+                  <strong>Nombre:</strong> {instituto.nombre}
                 </Typography>
                 <Typography>
-                  <strong>Distrito:</strong> {user.instituto.distrito?.nombre || "-"}
+                  <strong>Distrito:</strong> {instituto.distrito?.nombre || "-"}
                 </Typography>
                 <Typography>
-                  <strong>Región:</strong> {user.instituto.distrito?.region?.id || "-"}
+                  <strong>Región:</strong> {instituto.distrito?.region?.id || "-"}
                 </Typography>
               </Stack>
             </CardContent>
           </Card>
-        ) : null}
+        ))}
       </Stack>
     </>
   );
