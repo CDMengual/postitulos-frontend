@@ -14,6 +14,8 @@ export interface UserInstitute {
 }
 
 export interface User {
+  activo: boolean;
+  ultimoAcceso: string | null;
   id: number;
   nombre: string;
   apellido: string;

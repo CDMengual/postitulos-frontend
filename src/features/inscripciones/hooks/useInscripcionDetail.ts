@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLoad } from "@/shared/hooks/useLoad";
+
+import { useCallback, useMemo, useState } from "react";
 import {
   getInscripcion,
   updateInscripcionDocumentacion,
@@ -29,6 +31,7 @@ export function useInscripcionDetail(id?: number) {
     try {
       const nextInscripcion = await getInscripcion(id);
       setInscripcion(nextInscripcion);
+      setObservacionesDraft(nextInscripcion.observaciones ?? "");
     } catch {
       appToast.error("No se pudo cargar la inscripcion");
     } finally {
@@ -36,13 +39,8 @@ export function useInscripcionDetail(id?: number) {
     }
   }, [id]);
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  useLoad(refresh);
 
-  useEffect(() => {
-    setObservacionesDraft(inscripcion?.observaciones ?? "");
-  }, [inscripcion?.observaciones]);
 
   const datosFormularioEntries = useMemo(
     () => Object.entries(inscripcion?.datosFormulario ?? {}),

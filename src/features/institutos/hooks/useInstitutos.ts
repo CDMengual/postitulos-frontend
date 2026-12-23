@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useLoad } from "@/shared/hooks/useLoad";
+
+import { useCallback, useState } from "react";
 import { deleteInstituto, listInstitutos, resolveEditableInstituto } from "@/features/institutos/api";
 import { EditableInstituto } from "@/features/institutos/model/types";
 
@@ -30,9 +32,7 @@ export function useInstitutos() {
     return resolveEditableInstituto(instituto);
   }, []);
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  useLoad(refresh);
 
   return {
     institutos,

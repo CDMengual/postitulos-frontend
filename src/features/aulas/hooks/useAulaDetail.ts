@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useLoad } from "@/shared/hooks/useLoad";
+
+import { useCallback, useState } from "react";
 import { getAula } from "@/features/aulas/api";
 import { Aula } from "@/features/aulas/model/types";
 
@@ -20,9 +22,7 @@ export function useAulaDetail(id?: number) {
     }
   }, [id]);
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  useLoad(refresh);
 
   return {
     aula,

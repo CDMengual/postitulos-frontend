@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useLoad } from "@/shared/hooks/useLoad";
+
+import { useCallback, useState } from "react";
 import { getCohorte } from "@/features/cohortes/api";
 import { Cohorte } from "@/features/cohortes/model/types";
 import { Instituto } from "@/features/institutos";
@@ -23,9 +25,7 @@ export function useCohorteDetail(id?: string) {
     }
   }, [id]);
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  useLoad(refresh);
 
   return {
     cohorte,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DataGrid, GridColDef } from "@mui/x-data-grid";
 import {
@@ -41,16 +41,20 @@ interface Props {
   onDeleted?: () => void;
 }
 
-export default function AulaCursantesTable({ data = [], aulaId, aulaNombre, onDeleted }: Props) {
+const emptyRows: AulaCursanteRow[] = [];
+
+export default function AulaCursantesTable({ data = emptyRows, aulaId, aulaNombre, onDeleted }: Props) {
   const router = useRouter();
   const [rows, setRows] = useState<AulaCursanteRow[]>(data);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selected, setSelected] = useState<AulaCursanteRow | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  useEffect(() => {
+  const [previousData, setPreviousData] = useState(data);
+  if (previousData !== data) {
+    setPreviousData(data);
     setRows(data);
-  }, [data]);
+  }
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, cursante: AulaCursanteRow) => {
     setAnchorEl(event.currentTarget);

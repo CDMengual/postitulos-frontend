@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useLoad } from "@/shared/hooks/useLoad";
+
+import { useCallback, useState } from "react";
 import { getPostitulo } from "@/features/postitulos/api";
 import { Postitulo } from "@/features/postitulos/model/types";
 
@@ -20,9 +22,7 @@ export function usePostituloDetail(id?: string) {
     }
   }, [id]);
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  useLoad(refresh);
 
   return {
     postitulo,

@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLoad } from "@/shared/hooks/useLoad";
+
+import { useCallback, useMemo, useState } from "react";
 import { assignCursanteAula, getCursante, listAssignableAulas } from "@/features/cursantes/api";
 import { Cursante } from "@/features/cursantes/model/types";
 import { Aula } from "@/features/aulas/model/types";
@@ -50,9 +52,7 @@ export function useCursanteDetail(cursanteId: number) {
     [cursanteId, refresh]
   );
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  useLoad(refresh);
 
   const assignedAulaCodes = useMemo(
     () =>

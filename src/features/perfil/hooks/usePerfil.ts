@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Aula } from "@/features/aulas/model/types";
 import { changePassword, listAssignedAulas, updateProfile } from "@/features/perfil/api";
@@ -14,6 +15,7 @@ interface UsePerfilOptions {
 }
 
 export function usePerfil({ user, userLoading, setUser }: UsePerfilOptions) {
+  const router = useRouter();
   const [openEdit, setEditVisible] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
@@ -122,14 +124,16 @@ export function usePerfil({ user, userLoading, setUser }: UsePerfilOptions) {
     try {
       setSavingPassword(true);
       await appToast.promise(
-        changePassword(user.id, passwordForm.currentPassword, passwordForm.newPassword),
+        changePassword(passwordForm.currentPassword, passwordForm.newPassword),
         {
           loading: "Actualizando contrasena...",
-          success: "Contrasena actualizada correctamente",
+          success: "Contraseña actualizada. Volvé a iniciar sesión",
           error: "No se pudo actualizar la contrasena",
         }
       );
 
+      setUser(null);
+      router.replace("/auth/login");
       setPasswordForm({
         currentPassword: "",
         newPassword: "",

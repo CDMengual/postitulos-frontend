@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLoad } from "@/shared/hooks/useLoad";
+
+import { useCallback, useMemo, useRef, useState } from "react";
 import { listCohortes } from "@/features/cohortes/api";
 import { Cohorte } from "@/features/cohortes/model/types";
 import { listDistritos } from "@/features/formularios/api";
@@ -283,23 +285,15 @@ export function useInscripciones({ user, initialCohorteId = "" }: UseInscripcion
     }
   }, []);
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  useLoad(refresh);
 
-  useEffect(() => {
-    void refreshCohortes();
-  }, [refreshCohortes]);
+  useLoad(refreshCohortes);
 
-  useEffect(() => {
-    if (!isReferente || !cohorteId || cohorteId === "ALL" || loadingCohortes || cohortesError)
-      return;
-    const exists = visibleCohortes.some((item) => String(item.id) === cohorteId);
-    if (!exists) {
-      setCohorteId("");
-      setPage(1);
-    }
-  }, [isReferente, cohorteId, visibleCohortes, loadingCohortes, cohortesError]);
+  if (isReferente && cohorteId && cohorteId !== "ALL" && !loadingCohortes &&
+      !cohortesError && !visibleCohortes.some((item) => String(item.id) === cohorteId)) {
+    setCohorteId("");
+    setPage(1);
+  }
 
   const handleEstadoChange = useCallback(
     async (id: number, newEstado: EstadoInscripcionPrivada) => {

@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useLoad } from "@/shared/hooks/useLoad";
+
+import { useCallback, useState } from "react";
 import { deleteFormulario, listFormularios } from "@/features/formularios/api";
 import { Formulario } from "@/features/formularios/model/types";
 
@@ -26,9 +28,7 @@ export function useFormularios() {
     [refresh]
   );
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  useLoad(refresh);
 
   return {
     formularios,

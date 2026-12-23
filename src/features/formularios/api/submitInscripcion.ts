@@ -17,7 +17,7 @@ interface UploadSignResponse {
 export interface DuplicateInscripcionErrorData {
   success?: boolean;
   message?: string;
-  error?: {
+  meta?: {
     details?: {
       appCode?: string;
       field?: string;
@@ -139,7 +139,7 @@ export async function submitInscripcion({
     if (err instanceof AxiosError) {
       const status = err.response?.status;
       const data = err.response?.data as DuplicateInscripcionErrorData | undefined;
-      const appCode = data?.error?.details?.appCode;
+      const appCode = data?.meta?.details?.appCode;
       const message = data?.message ?? "No se pudo enviar la inscripcion";
       throw new SubmitInscripcionError(message, { status, appCode });
     }

@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useLoad } from "@/shared/hooks/useLoad";
+
+import { useCallback, useState } from "react";
 import { deletePostitulo, listPostitulos } from "@/features/postitulos/api";
 import { Postitulo } from "@/features/postitulos/model/types";
 
@@ -26,9 +28,7 @@ export function usePostitulos() {
     [refresh]
   );
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  useLoad(refresh);
 
   return {
     postitulos,

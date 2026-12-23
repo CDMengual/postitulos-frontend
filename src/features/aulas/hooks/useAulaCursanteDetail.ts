@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLoad } from "@/shared/hooks/useLoad";
+
+import { useCallback, useMemo, useState } from "react";
 import {
   getAulaCursanteDetail,
   getSignedAulaCursanteDocumentoUrl,
@@ -46,9 +48,7 @@ export function useAulaCursanteDetail(aulaId: number, cursanteId: number) {
     }
   }, [aulaId, cursanteId]);
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  useLoad(refresh);
 
   const changeEstado = useCallback(
     async (newEstado: EstadoCursante) => {

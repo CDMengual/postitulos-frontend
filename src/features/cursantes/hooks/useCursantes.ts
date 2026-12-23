@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useLoad } from "@/shared/hooks/useLoad";
+
+import { useCallback, useRef, useState } from "react";
 import { deleteCursante, listCursantes } from "@/features/cursantes/api";
 import { Cursante } from "@/features/cursantes/model/types";
 import { useDebounce } from "@/shared/hooks/useDebounce";
@@ -14,33 +16,43 @@ export function useCursantes() {
   const [loading, setLoading] = useState(true);
   const debouncedSearch = useDebounce(search, 350);
 
-  const refresh = useCallback(
-    async (nextPage = page, nextPageSize = pageSize, nextSearch = debouncedSearch) => {
+  const requestId = useRef(0);
+  const loadPage = useCallback(
+    async (nextPage: number, nextPageSize: number, nextSearch: string) => {
+      const current = ++requestId.current;
       setLoading(true);
       try {
         const data = await listCursantes(nextPage, nextPageSize, nextSearch);
+        if (current !== requestId.current) return;
         setCursantes(data.cursantes);
         setTotal(data.total);
         setPage(nextPage);
         setPageSize(nextPageSize);
       } finally {
-        setLoading(false);
+        if (current === requestId.current) setLoading(false);
       }
     },
-    [debouncedSearch, page, pageSize]
+    []
+  );
+
+  const refresh = useCallback(
+    (nextPage = page, nextPageSize = pageSize) => loadPage(nextPage, nextPageSize, debouncedSearch),
+    [loadPage, page, pageSize, debouncedSearch]
   );
 
   const removeCursante = useCallback(
     async (id: number) => {
       await deleteCursante(id);
-      await refresh(page, pageSize, debouncedSearch);
+      await refresh();
     },
-    [debouncedSearch, page, pageSize, refresh]
+    [refresh]
   );
 
-  useEffect(() => {
-    void refresh(1, pageSize, debouncedSearch);
-  }, [debouncedSearch, pageSize, refresh]);
+  const loadSearch = useCallback(
+    () => loadPage(1, pageSize, debouncedSearch),
+    [loadPage, pageSize, debouncedSearch]
+  );
+  useLoad(loadSearch);
 
   return {
     cursantes,

@@ -99,6 +99,12 @@ export default function UsuariosTable({ data, loading, onEdit, onDelete }: Props
       },
     },
     {
+      field: "activo",
+      headerName: "Cuenta",
+      width: 115,
+      renderCell: ({ row }) => row.activo ? "Activa" : "Inactiva",
+    },
+    {
       field: "acciones",
       headerName: "Acciones",
       sortable: false,

@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useLoad } from "@/shared/hooks/useLoad";
+
+import { useCallback, useState } from "react";
 import { deleteAula, listAulas, listPostitulos, ListAulasFilters } from "@/features/aulas/api";
 import { Aula } from "@/features/aulas/model/types";
 import { Postitulo } from "@/features/postitulos";
@@ -34,13 +36,9 @@ export function useAulas(filters?: ListAulasFilters) {
     [refresh]
   );
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  useLoad(refresh);
 
-  useEffect(() => {
-    void refreshPostitulos();
-  }, [refreshPostitulos]);
+  useLoad(refreshPostitulos);
 
   return {
     aulas,

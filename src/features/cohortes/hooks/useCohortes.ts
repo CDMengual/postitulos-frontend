@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useLoad } from "@/shared/hooks/useLoad";
+
+import { useCallback, useState } from "react";
 import { deleteCohorte, listCohortes, ListCohortesFilters } from "@/features/cohortes/api";
 import { Cohorte } from "@/features/cohortes/model/types";
 
@@ -27,9 +29,7 @@ export function useCohortes(filters?: ListCohortesFilters) {
     [refresh]
   );
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  useLoad(refresh);
 
   return {
     cohortes,

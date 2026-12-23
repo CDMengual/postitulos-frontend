@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLoad } from "@/shared/hooks/useLoad";
+
+import { useCallback, useMemo, useState } from "react";
 import { listCohortesEnInscripcion } from "@/features/formularios/api";
 import { CohortePublica } from "@/features/cohortes/model/types";
 
@@ -27,9 +29,7 @@ export function useCohortesEnInscripcion() {
     }
   }, []);
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  useLoad(refresh);
 
   const selectedCohorte = useMemo(
     () => cohortes.find((cohorte) => String(cohorte.id) === selectedId) ?? null,
