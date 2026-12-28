@@ -19,7 +19,6 @@ import {
   Radio,
   Button,
   Typography,
-  CircularProgress,
   Box,
   Alert,
 } from "@mui/material";
@@ -246,7 +245,9 @@ export default function FormularioForm({ formulario, cohorte, onStatus }: Props)
             fontWeight={700}
             color="success.dark"
           >
-            {submitted === "LISTA_ESPERA" ? "Quedaste en lista de espera" : "Recibimos tu inscripci\u00f3n"}
+            {submitted === "LISTA_ESPERA"
+              ? "Quedaste en lista de espera"
+              : "Recibimos tu inscripci\u00f3n"}
           </Typography>
           <Box sx={{ bgcolor: "#f2f7f8", borderRadius: 3, p: 2, width: "100%" }}>
             <Typography fontWeight={700}>{cohorte?.postitulo.nombre}</Typography>
@@ -539,15 +540,12 @@ export default function FormularioForm({ formulario, cohorte, onStatus }: Props)
             <Button
               variant="contained"
               disableElevation
-              sx={{ minHeight: 46, color: "#082d36" }}
-              disabled={!cohorte || !isFormComplete || submitting}
+              sx={{ minHeight: 46 }}
+              loading={submitting}
+              disabled={!cohorte || !isFormComplete}
               onClick={handleSubmit}
             >
-              {submitting ? (
-                <CircularProgress size={16} color="inherit" />
-              ) : (
-                cohorte ? "Enviar preinscripción" : "Vista previa · envío deshabilitado"
-              )}
+              {cohorte ? "Enviar preinscripción" : "Vista previa · envío deshabilitado"}
             </Button>
           </Stack>
         </>

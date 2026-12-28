@@ -1,11 +1,12 @@
 "use client";
 
+import ActionIconButton from "@/shared/components/ui/ActionIconButton";
 import { useState } from "react";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { DataGrid, GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
-import { Box, IconButton, ListItemIcon, ListItemText, Menu, MenuItem } from "@mui/material";
+import { Box, ListItemIcon, ListItemText, Menu, MenuItem } from "@mui/material";
 import { EditableInstituto } from "@/features/institutos/model/types";
 
 interface Props {
@@ -60,13 +61,14 @@ export default function InstitutosTable({ data, loading, onEdit, onDelete }: Pro
       sortable: false,
       width: 100,
       renderCell: (params: GridRenderCellParams<EditableInstituto>) => (
-        <IconButton
+        <ActionIconButton
+          aria-haspopup="menu"
           aria-label="Acciones"
           size="small"
           onClick={(event) => handleMenuOpen(event, params.row)}
         >
           <MoreVertIcon fontSize="small" />
-        </IconButton>
+        </ActionIconButton>
       ),
     },
   ];

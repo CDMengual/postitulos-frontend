@@ -1,10 +1,12 @@
 "use client";
 
+import FormTextField from "@/shared/components/ui/FormTextField";
+import ActionButton from "@/shared/components/ui/ActionButton";
 import Typography from "@mui/material/Typography";
 import { useFormDraft } from "@/shared/hooks/useFormDraft";
 import FormDialog from "@/shared/components/ui/FormDialog";
 import DialogIcon from "@mui/icons-material/PersonOutline";
-import { Autocomplete, Button, TextField, Stack, MenuItem, CircularProgress } from "@mui/material";
+import { Autocomplete, TextField, Stack, MenuItem } from "@mui/material";
 import { useEffect, useState } from "react";
 import { appToast } from "@/shared/lib/toast";
 import { createUsuario, listInstitutos, updateUsuario } from "@/features/usuarios/api";
@@ -133,21 +135,21 @@ export default function UsuarioFormDialog({ open, onClose, onSaved, user }: Prop
       maxWidth="sm"
       actions={
         <>
-          <Button onClick={handleSubmit} variant="contained" disabled={loading || !isFormValid}>
-            {loading ? (
-              <CircularProgress size={16} color="inherit" />
-            ) : user ? (
-              "Guardar cambios"
-            ) : (
-              "Crear usuario"
-            )}
-          </Button>
+          <ActionButton
+            disabledHint="Completá los datos obligatorios y el rol."
+            loading={loading}
+            onClick={handleSubmit}
+            variant="contained"
+            disabled={loading || !isFormValid}
+          >
+            {user ? "Guardar cambios" : "Crear usuario"}
+          </ActionButton>
         </>
       }
     >
       <Stack spacing={2} mt={1}>
         <Typography variant="subtitle2">Datos personales</Typography>
-        <TextField
+        <FormTextField
           label="Nombre"
           name="nombre"
           value={form.nombre}
@@ -155,7 +157,7 @@ export default function UsuarioFormDialog({ open, onClose, onSaved, user }: Prop
           fullWidth
           required
         />
-        <TextField
+        <FormTextField
           label="Apellido"
           name="apellido"
           value={form.apellido}
@@ -163,7 +165,7 @@ export default function UsuarioFormDialog({ open, onClose, onSaved, user }: Prop
           fullWidth
           required
         />
-        <TextField
+        <FormTextField
           label="DNI"
           name="dni"
           value={form.dni}
@@ -172,8 +174,8 @@ export default function UsuarioFormDialog({ open, onClose, onSaved, user }: Prop
           required
         />
         <Typography variant="subtitle2">Contacto</Typography>
-        <TextField
-          label="Email"
+        <FormTextField
+          label="Correo electrónico"
           name="email"
           type="email"
           value={form.email}
@@ -181,7 +183,7 @@ export default function UsuarioFormDialog({ open, onClose, onSaved, user }: Prop
           fullWidth
           required
         />
-        <TextField
+        <FormTextField
           label="Celular"
           name="celular"
           value={form.celular}
@@ -237,7 +239,7 @@ export default function UsuarioFormDialog({ open, onClose, onSaved, user }: Prop
           </TextField>
         )}
         {!user ? (
-          <TextField
+          <FormTextField
             label="Contraseña"
             name="password"
             type="password"

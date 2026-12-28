@@ -1,5 +1,7 @@
 "use client";
 
+import FormTextField from "@/shared/components/ui/FormTextField";
+import ActionButton from "@/shared/components/ui/ActionButton";
 import api from "@/shared/api/client";
 import { isAxiosError } from "axios";
 import type { Referente } from "../model/types";
@@ -8,7 +10,7 @@ import { useFormDraft } from "@/shared/hooks/useFormDraft";
 import FormDialog from "@/shared/components/ui/FormDialog";
 import DialogIcon from "@mui/icons-material/AccountBalanceOutlined";
 import { useEffect, useState } from "react";
-import { Autocomplete, Button, CircularProgress, Stack, TextField } from "@mui/material";
+import { Autocomplete, Stack, TextField } from "@mui/material";
 import { listDistritos, saveInstituto, type InstitutoFormData } from "@/features/institutos/api";
 import { Distrito, EditableInstituto } from "@/features/institutos/model/types";
 import { appToast } from "@/shared/lib/toast";
@@ -143,20 +145,20 @@ export default function InstitutoFormDialog({ open, onClose, onSaved, instituto 
       maxWidth="sm"
       actions={
         <>
-          <Button onClick={handleSubmit} variant="contained" disabled={loading || !isFormValid}>
-            {loading ? (
-              <CircularProgress size={16} color="inherit" />
-            ) : instituto ? (
-              "Guardar cambios"
-            ) : (
-              "Crear instituto"
-            )}
-          </Button>
+          <ActionButton
+            disabledHint="Indicá el nombre y seleccioná un distrito."
+            loading={loading}
+            onClick={handleSubmit}
+            variant="contained"
+            disabled={loading || !isFormValid}
+          >
+            {instituto ? "Guardar cambios" : "Crear instituto"}
+          </ActionButton>
         </>
       }
     >
       <Stack spacing={2} mt={1}>
-        <TextField
+        <FormTextField
           label="Nombre del instituto"
           name="nombre"
           value={form.nombre}

@@ -1,6 +1,7 @@
 "use client";
 
-import { Box, Button, Stack, TextField } from "@mui/material";
+import FormTextField from "@/shared/components/ui/FormTextField";
+import { Box, Button, Stack } from "@mui/material";
 import { PasswordForm } from "@/features/perfil/model/types";
 
 interface Props {
@@ -14,8 +15,8 @@ export default function SecurityTab({ form, saving, onChange, onSubmit }: Props)
   return (
     <Box component="form" onSubmit={onSubmit}>
       <Stack spacing={2}>
-        <TextField
-          label="Contrasena actual"
+        <FormTextField
+          label="Contraseña actual"
           name="currentPassword"
           type="password"
           value={form.currentPassword}
@@ -23,29 +24,36 @@ export default function SecurityTab({ form, saving, onChange, onSubmit }: Props)
           fullWidth
           required
         />
-        <TextField
-          label="Nueva contrasena"
+        <FormTextField
+          label="Nueva contraseña"
           name="newPassword"
           type="password"
           value={form.newPassword}
           onChange={onChange}
-          helperText="Minimo 8 caracteres"
+          error={!!form.newPassword && form.newPassword.length < 8}
+          helperText="Usá al menos 8 caracteres."
           fullWidth
           required
         />
-        <TextField
-          label="Confirmar nueva contrasena"
+        <FormTextField
+          label="Confirmar nueva contraseña"
           name="confirmPassword"
           type="password"
           value={form.confirmPassword}
+          error={!!form.confirmPassword && form.confirmPassword !== form.newPassword}
+          helperText={
+            form.confirmPassword && form.confirmPassword !== form.newPassword
+              ? "Las contraseñas no coinciden."
+              : undefined
+          }
           onChange={onChange}
           fullWidth
           required
         />
 
         <Stack direction="row" justifyContent="flex-end">
-          <Button type="submit" variant="contained" disabled={saving}>
-            {saving ? "Actualizando..." : "Cambiar contrasena"}
+          <Button type="submit" variant="contained" loading={saving}>
+            Cambiar contraseña
           </Button>
         </Stack>
       </Stack>

@@ -2,6 +2,9 @@
 
 import ContentLoading from "@/shared/components/ui/ContentLoading";
 
+import CompactBars from "./CompactBars";
+import { useMediaQuery } from "@mui/material";
+import { chartAnimation, chartTooltip } from "./chartStyles";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
@@ -23,6 +26,7 @@ import {
   Chart,
   ChartConfiguration,
   Legend,
+  Filler,
   LineController,
   LineElement,
   LinearScale,
@@ -45,6 +49,7 @@ Chart.register(
   BarElement,
   CategoryScale,
   Legend,
+  Filler,
   LineController,
   LineElement,
   LinearScale,
@@ -186,6 +191,7 @@ export default function DashboardDesgranamientoSection({ year }: Props) {
   const [selectedPostituloId, setSelectedPostituloId] = useState<number | "">("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const compact = useMediaQuery("(max-width: 639px)");
   const barChartRef = useRef<HTMLCanvasElement | null>(null);
   const lineChartRef = useRef<HTMLCanvasElement | null>(null);
   const rankingChartRef = useRef<HTMLCanvasElement | null>(null);
@@ -339,28 +345,28 @@ export default function DashboardDesgranamientoSection({ year }: Props) {
           {
             label: "Activos",
             data: chartSeries.map((item) => item.activos),
-            backgroundColor: "#2e7d32",
+            backgroundColor: "#087f61",
             borderRadius: 6,
             borderSkipped: false,
           },
           {
             label: "Adeuda",
             data: chartSeries.map((item) => item.adeuda),
-            backgroundColor: "#ed9d13",
+            backgroundColor: "#de961e",
             borderRadius: 6,
             borderSkipped: false,
           },
           {
             label: "Baja",
             data: chartSeries.map((item) => item.baja),
-            backgroundColor: "#d32f2f",
+            backgroundColor: "#bc4257",
             borderRadius: 6,
             borderSkipped: false,
           },
           {
             label: "Finalizado",
             data: chartSeries.map((item) => item.finalizado),
-            backgroundColor: "#1565c0",
+            backgroundColor: "#2269bc",
             borderRadius: 6,
             borderSkipped: false,
           },
@@ -368,8 +374,10 @@ export default function DashboardDesgranamientoSection({ year }: Props) {
       },
       options: {
         maintainAspectRatio: false,
+        animation: chartAnimation(),
         responsive: true,
         plugins: {
+          tooltip: chartTooltip,
           legend: {
             position: "bottom",
           },
@@ -414,23 +422,32 @@ export default function DashboardDesgranamientoSection({ year }: Props) {
           {
             label: "% desgranamiento",
             data: chartSeries.map((item) => item.desgranamientoPct),
-            borderColor: "#d32f2f",
-            backgroundColor: "rgba(211,47,47,0.16)",
-            pointBackgroundColor: "#d32f2f",
+            borderColor: "#bc4257",
+            backgroundColor: ({ chart }) => {
+              const { ctx, chartArea } = chart;
+              if (!chartArea) return "#bc425725";
+              const area = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+              area.addColorStop(0, "#bc42574d");
+              area.addColorStop(1, "#bc425703");
+              return area;
+            },
+            pointBackgroundColor: "#bc4257",
             pointRadius: 4,
-            tension: 0.25,
+            cubicInterpolationMode: "monotone",
             fill: true,
           },
         ],
       },
       options: {
         maintainAspectRatio: false,
+        animation: chartAnimation(),
         responsive: true,
         plugins: {
           legend: {
             display: false,
           },
           tooltip: {
+            ...chartTooltip,
             callbacks: {
               label: (context) => formatPercent(Number(context.raw)),
             },
@@ -474,8 +491,8 @@ export default function DashboardDesgranamientoSection({ year }: Props) {
           {
             label: "% desgranamiento",
             data: rankingPostitulos.map((item) => item.desgranamientoPct),
-            backgroundColor: "rgba(211,47,47,0.72)",
-            borderColor: "#d32f2f",
+            backgroundColor: "#bc4257cc",
+            borderColor: "#bc4257",
             borderWidth: 1,
             borderRadius: 6,
             borderSkipped: false,
@@ -485,12 +502,14 @@ export default function DashboardDesgranamientoSection({ year }: Props) {
       options: {
         indexAxis: "y",
         maintainAspectRatio: false,
+        animation: chartAnimation(),
         responsive: true,
         plugins: {
           legend: {
             display: false,
           },
           tooltip: {
+            ...chartTooltip,
             callbacks: {
               label: (context) => {
                 const point = rankingPostitulos[context.dataIndex];
@@ -521,7 +540,7 @@ export default function DashboardDesgranamientoSection({ year }: Props) {
       rankingChartInstanceRef.current?.destroy();
       rankingChartInstanceRef.current = null;
     };
-  }, [rankingPostitulos, selectedPostituloId]);
+  }, [rankingPostitulos, selectedPostituloId, compact]);
 
   return (
     <Stack spacing={3}>
@@ -660,20 +679,36 @@ export default function DashboardDesgranamientoSection({ year }: Props) {
                           Ranking de desgranamiento
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
-                          Comparacion por postitulo usando el ultimo mes disponible del ano
+                          Comparación por postítulo usando el último mes disponible del año
                           seleccionado.
                         </Typography>
                       </Box>
-                      <Box sx={{ height: Math.max(260, rankingPostitulos.length * 56) }}>
-                        <canvas ref={rankingChartRef} />
-                      </Box>
+                      {compact ? (
+                        <CompactBars
+                          color="#bc4257"
+                          rows={rankingPostitulos.map((item) => ({
+                            label: item.label,
+                            value: item.desgranamientoPct,
+                            detail:
+                              formatPercent(item.desgranamientoPct) +
+                              " · " +
+                              item.baja +
+                              " " +
+                              (item.baja === 1 ? "baja" : "bajas"),
+                          }))}
+                        />
+                      ) : (
+                        <Box sx={{ height: Math.max(260, rankingPostitulos.length * 56) }}>
+                          <canvas ref={rankingChartRef} />
+                        </Box>
+                      )}
                     </Stack>
                   </CardContent>
                 </Card>
 
                 <Stack spacing={2}>
                   <Typography variant="body2" color="text.secondary">
-                    Resumen por postitulo usando el ultimo mes disponible del ano seleccionado.
+                    Resumen por postítulo usando el último mes disponible del año seleccionado.
                   </Typography>
                   <Grid container spacing={2}>
                     {resumenPorPostitulo.map((item) => (

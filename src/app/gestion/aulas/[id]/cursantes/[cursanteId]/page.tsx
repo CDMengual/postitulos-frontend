@@ -1,5 +1,6 @@
 "use client";
 
+import ActionButton from "@/shared/components/ui/ActionButton";
 import { panelStyle } from "@/shared/theme/gestion";
 import DetailHeader from "@/shared/components/ui/DetailHeader";
 import ContentLoading from "@/shared/components/ui/ContentLoading";
@@ -98,8 +99,16 @@ export default function AulaCursanteDetailPage() {
           title={`${cursante.apellido}, ${cursante.nombre}`}
           description={
             <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1}>
-              <Pill label={estadoMeta.label} color={estadoMeta.color} variant="filled" />
-              <Pill label={documentacionMeta.label} color={documentacionMeta.color} />
+              <Pill
+                label={"Cursada · " + estadoMeta.label}
+                color={estadoMeta.color}
+                variant="filled"
+              />
+              <Pill
+                variant="outlined"
+                label={"Documentación · " + documentacionMeta.label}
+                color={documentacionMeta.color}
+              />
             </Stack>
           }
         />
@@ -107,10 +116,10 @@ export default function AulaCursanteDetailPage() {
           <Paper variant="outlined" sx={{ ...panelStyle, p: { xs: 2, sm: 3 } }}>
             <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
               <FormControl size="small" sx={{ minWidth: 220 }}>
-                <InputLabel id="estado-aula-cursante-label">Estado</InputLabel>
+                <InputLabel id="estado-aula-cursante-label">Estado de cursada</InputLabel>
                 <Select
                   labelId="estado-aula-cursante-label"
-                  label="Estado"
+                  label="Estado de cursada"
                   value={inscripcionAula.estado}
                   onChange={handleEstadoChange}
                   disabled={savingEstado}
@@ -124,10 +133,10 @@ export default function AulaCursanteDetailPage() {
               </FormControl>
 
               <FormControl size="small" sx={{ minWidth: 220 }}>
-                <InputLabel id="documentacion-aula-cursante-label">Documentacion</InputLabel>
+                <InputLabel id="documentacion-aula-cursante-label">Documentación</InputLabel>
                 <Select
                   labelId="documentacion-aula-cursante-label"
-                  label="Documentacion"
+                  label="Documentación"
                   value={inscripcionAula.documentacion}
                   onChange={handleDocumentacionChange}
                   disabled={savingDocumentacion || !detail.puedeRevisarDocumentos}
@@ -150,7 +159,7 @@ export default function AulaCursanteDetailPage() {
               <DataItem label="DNI" value={cursante.dni} />
               <DataItem label="Email" value={cursante.email ?? "-"} />
               <DataItem label="Celular" value={cursante.celular ?? "-"} />
-              <DataItem label="Titulo" value={cursante.titulo ?? "-"} />
+              <DataItem label="Título" value={cursante.titulo ?? "-"} />
               <DataItem
                 label="Region"
                 value={cursante.distrito?.regionId ?? cursante.regionId ?? "-"}
@@ -194,7 +203,9 @@ export default function AulaCursanteDetailPage() {
               />
 
               <Stack direction="row" justifyContent="flex-end">
-                <Button
+                <ActionButton
+                  loading={savingObservaciones}
+                  disabledHint="Modificá las observaciones para guardar los cambios."
                   variant="contained"
                   size="small"
                   onClick={() => void saveObservaciones()}
@@ -204,7 +215,7 @@ export default function AulaCursanteDetailPage() {
                   }
                 >
                   Guardar observaciones
-                </Button>
+                </ActionButton>
               </Stack>
 
               <Stack direction={{ xs: "column", sm: "row" }} spacing={2} useFlexGap>
@@ -226,7 +237,7 @@ export default function AulaCursanteDetailPage() {
                     disabled={openingTituloDoc}
                     onClick={() => void openDocumento("titulo")}
                   >
-                    Ver titulo adjunto
+                    Ver título adjunto
                   </Button>
                 )}
               </Stack>

@@ -112,12 +112,12 @@ export function usePerfil({ user, userLoading, setUser }: UsePerfilOptions) {
     if (!user) return;
 
     if (passwordForm.newPassword.length < 8) {
-      appToast.error("La nueva contrasena debe tener al menos 8 caracteres");
+      appToast.error("La nueva contraseña debe tener al menos 8 caracteres");
       return;
     }
 
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      appToast.error("La confirmacion no coincide con la nueva contrasena");
+      appToast.error("La confirmación no coincide con la nueva contraseña");
       return;
     }
 
@@ -126,9 +126,9 @@ export function usePerfil({ user, userLoading, setUser }: UsePerfilOptions) {
       await appToast.promise(
         changePassword(passwordForm.currentPassword, passwordForm.newPassword),
         {
-          loading: "Actualizando contrasena...",
+          loading: "Actualizando contraseña...",
           success: "Contraseña actualizada. Volvé a iniciar sesión",
-          error: "No se pudo actualizar la contrasena",
+          error: "No se pudo actualizar la contraseña",
         }
       );
 

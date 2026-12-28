@@ -1,5 +1,6 @@
 "use client";
 
+import ActionIconButton from "@/shared/components/ui/ActionIconButton";
 import { useId, useState, type ReactNode } from "react";
 import {
   Box,
@@ -8,7 +9,6 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  IconButton,
   Stack,
   Typography,
   useMediaQuery,
@@ -105,9 +105,9 @@ export default function FormDialog({
               </Typography>
             )}
           </Box>
-          <IconButton aria-label="Cerrar" onClick={requestClose} disabled={busy}>
+          <ActionIconButton aria-label="Cerrar" onClick={requestClose} disabled={busy}>
             <Close fontSize="small" />
-          </IconButton>
+          </ActionIconButton>
         </DialogTitle>
         <DialogContent
           dividers

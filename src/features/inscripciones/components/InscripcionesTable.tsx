@@ -148,7 +148,7 @@ export default function InscripcionesTable({
     },
     {
       field: "estado",
-      headerName: "Estado",
+      headerName: "Inscripción",
       minWidth: 170,
       flex: 0.9,
       sortable: false,

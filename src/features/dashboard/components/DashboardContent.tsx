@@ -38,13 +38,13 @@ export default function DashboardContent({
       </DashboardSectionCard>
 
       <DashboardSectionCard
-        title="Desgranamiento por postitulo"
+        title="Desgranamiento por postítulo"
         subtitle={
           activeTab === "current"
-            ? `Evolucion mensual de ${currentYear}.`
+            ? `Evolución mensual de ${currentYear}.`
             : selectedHistoricalYear === "all"
-              ? "Evolucion mensual del historico completo."
-              : `Evolucion mensual de ${selectedHistoricalYear}.`
+              ? "Evolución mensual del histórico completo."
+              : `Evolución mensual de ${selectedHistoricalYear}.`
         }
       >
         <DashboardDesgranamientoSection
@@ -53,7 +53,7 @@ export default function DashboardContent({
         />
       </DashboardSectionCard>
 
-      <DashboardSectionCard title="Detalle por postitulo">
+      <DashboardSectionCard title="Detalle por postítulo">
         <DashboardPostitulosSection items={sortedPostitulos} showYear={showYearColumn} />
       </DashboardSectionCard>
     </>

@@ -1,8 +1,9 @@
 "use client";
 
+import ActionIconButton from "@/shared/components/ui/ActionIconButton";
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { Box, IconButton, Menu, MenuItem, ListItemIcon, ListItemText } from "@mui/material";
+import { Box, Menu, MenuItem, ListItemIcon, ListItemText } from "@mui/material";
 import {
   MoreVert as MoreVertIcon,
   Delete as DeleteIcon,
@@ -105,13 +106,14 @@ export default function CohortesTable({ data, loading, onEdit, onDelete, onEstad
         width: 50,
         sortable: false,
         renderCell: (params: GridRenderCellParams<Cohorte>) => (
-          <IconButton
+          <ActionIconButton
+            aria-haspopup="menu"
             aria-label="Acciones"
             size="small"
             onClick={(e) => handleMenuOpen(e, params.row)}
           >
             <MoreVertIcon fontSize="small" />
-          </IconButton>
+          </ActionIconButton>
         ),
       },
     ],

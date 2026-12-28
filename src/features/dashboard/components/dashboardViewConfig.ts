@@ -15,24 +15,32 @@ export type DashboardTabValue = "current" | "historical";
 
 export interface SummaryMetric {
   label: string;
+  color: string;
+  difference?: number;
   value: number;
   icon: SvgIconComponent;
 }
 
 export function getSummaryMetrics(
   _activeTab: DashboardTabValue,
-  resumen: DashboardResumen
+  resumen: DashboardResumen,
+  previous?: DashboardResumen
 ): SummaryMetric[] {
+  function metric(
+    key: keyof DashboardResumen,
+    label: string,
+    icon: SvgIconComponent,
+    color: string
+  ) {
+    const value = resumen[key];
+    return { label, icon, color, value, difference: previous ? value - previous[key] : undefined };
+  }
   return [
-    { label: "Cohortes", value: resumen.cohortes, icon: School },
-    { label: "Cursantes totales", value: resumen.cursantesTotales, icon: People },
-    { label: "Cursantes activos", value: resumen.cursantesActivos, icon: CoPresent },
-    { label: "Cursantes adeudan", value: resumen.cursantesAdeudan, icon: PendingActions },
-    { label: "Cursantes baja", value: resumen.cursantesBaja, icon: PersonRemoveAlt1 },
-    {
-      label: "Cursantes finalizados",
-      value: resumen.cursantesFinalizados,
-      icon: WorkspacePremium,
-    },
+    metric("cohortes", "Cohortes", School, "#007887"),
+    metric("cursantesTotales", "Cursantes totales", People, "#5056b8"),
+    metric("cursantesActivos", "Cursantes activos", CoPresent, "#087f61"),
+    metric("cursantesAdeudan", "Cursantes que adeudan", PendingActions, "#a66008"),
+    metric("cursantesBaja", "Cursantes de baja", PersonRemoveAlt1, "#bc4257"),
+    metric("cursantesFinalizados", "Cursantes finalizados", WorkspacePremium, "#2269bc"),
   ];
 }

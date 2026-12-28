@@ -1,17 +1,10 @@
 "use client";
 
+import ActionIconButton from "@/shared/components/ui/ActionIconButton";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DataGrid, GridColDef } from "@mui/x-data-grid";
-import {
-  Box,
-  IconButton,
-  Menu,
-  MenuItem,
-  Typography,
-  ListItemIcon,
-  ListItemText,
-} from "@mui/material";
+import { Box, Menu, MenuItem, Typography, ListItemIcon, ListItemText } from "@mui/material";
 import {
   MoreVert as MoreVertIcon,
   Delete as DeleteIcon,
@@ -19,10 +12,7 @@ import {
 } from "@mui/icons-material";
 import ConfirmDeleteDialog from "@/shared/components/ui/ConfirmDeleteDialog";
 import PillMenu from "@/shared/components/ui/PillMenu";
-import {
-  getDocumentacionCursanteMeta,
-  getEstadoCursanteMeta,
-} from "@/constants/pillColor";
+import { getDocumentacionCursanteMeta, getEstadoCursanteMeta } from "@/constants/pillColor";
 import {
   deleteAulaCursante,
   updateAulaCursanteDocumentacion,
@@ -44,7 +34,13 @@ interface Props {
 
 const emptyRows: AulaCursanteRow[] = [];
 
-export default function AulaCursantesTable({ data = emptyRows, puedeRevisarDocumentos, aulaId, aulaNombre, onDeleted }: Props) {
+export default function AulaCursantesTable({
+  data = emptyRows,
+  puedeRevisarDocumentos,
+  aulaId,
+  aulaNombre,
+  onDeleted,
+}: Props) {
   const router = useRouter();
   const [rows, setRows] = useState<AulaCursanteRow[]>(data);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -124,7 +120,11 @@ export default function AulaCursantesTable({ data = emptyRows, puedeRevisarDocum
       flex: 1.2,
       renderCell: (params) => {
         if (!puedeRevisarDocumentos) {
-          return <Typography variant="body2">{getDocumentacionCursanteMeta(params.value).label}</Typography>;
+          return (
+            <Typography variant="body2">
+              {getDocumentacionCursanteMeta(params.value).label}
+            </Typography>
+          );
         }
         const opciones = ["VERIFICADA", "PENDIENTE", "NO_CORRESPONDE"].map((value) => {
           const meta = getDocumentacionCursanteMeta(value);
@@ -165,9 +165,14 @@ export default function AulaCursantesTable({ data = emptyRows, puedeRevisarDocum
       width: 50,
       sortable: false,
       renderCell: (params) => (
-        <IconButton size="small" onClick={(event) => handleMenuOpen(event, params.row)}>
+        <ActionIconButton
+          aria-haspopup="menu"
+          aria-label="Acciones"
+          size="small"
+          onClick={(event) => handleMenuOpen(event, params.row)}
+        >
           <MoreVertIcon fontSize="small" />
-        </IconButton>
+        </ActionIconButton>
       ),
     },
   ];

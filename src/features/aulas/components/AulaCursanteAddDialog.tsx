@@ -1,19 +1,12 @@
 "use client";
 
+import { appToast } from "@/shared/lib/toast";
+import FormTextField from "@/shared/components/ui/FormTextField";
+import ActionButton from "@/shared/components/ui/ActionButton";
 import DistritoCursante from "@/features/cursantes/components/DistritoCursante";
 import FormDialog from "@/shared/components/ui/FormDialog";
 import DialogIcon from "@mui/icons-material/GroupAddOutlined";
-import {
-  TextField,
-  Button,
-  Stack,
-  Autocomplete,
-  Tabs,
-  Tab,
-  Box,
-  Typography,
-  Alert,
-} from "@mui/material";
+import { TextField, Stack, Autocomplete, Tabs, Tab, Box, Typography, Alert } from "@mui/material";
 import { ChangeEvent, SyntheticEvent, useEffect, useState } from "react";
 import { AxiosError } from "axios";
 import { addAulaCursante, importAulaCursantes, searchCursantes } from "@/features/aulas/api";
@@ -85,7 +78,7 @@ export default function AulaCursanteAddDialog({ open, onClose, aulaId, onCreated
       onClose();
     } catch (err) {
       const errorResponse = err as AxiosError<{ message?: string }>;
-      alert(errorResponse.response?.data?.message || "Error al guardar cursante");
+      appToast.error(errorResponse.response?.data?.message || "Error al guardar cursante");
     } finally {
       setLoading(false);
     }
@@ -139,30 +132,46 @@ export default function AulaCursanteAddDialog({ open, onClose, aulaId, onCreated
       actions={
         <>
           {tab === "importar" ? (
-            <Button
+            <ActionButton
+              disabledHint="Seleccioná un archivo de Excel."
               loading={loading}
               variant="contained"
               disabled={!file || loading}
               onClick={handleImport}
             >
-              {loading ? "Procesando..." : "Importar"}
-            </Button>
+              Importar
+            </ActionButton>
           ) : (
-            <Button
+            <ActionButton
+              disabledHint={
+                tab === "buscar"
+                  ? "Seleccioná un cursante."
+                  : "Completá el DNI, el nombre y el apellido."
+              }
+              loading={loading}
               variant="contained"
               disabled={
-                loading || (tab === "buscar" && !selected) || (tab === "crear" && !form.dni)
+                loading ||
+                (tab === "buscar" && !selected) ||
+                (tab === "crear" &&
+                  (!form.dni.trim() || !form.nombre.trim() || !form.apellido.trim()))
               }
               onClick={handleSubmit}
             >
-              {loading ? "Guardando..." : tab === "buscar" ? "Vincular" : "Crear"}
-            </Button>
+              {tab === "buscar" ? "Vincular" : "Crear"}
+            </ActionButton>
           )}
         </>
       }
     >
       <Box>
-        <Tabs variant="scrollable" value={tab} onChange={handleTabChange} sx={{ ml: 1 }}>
+        <Tabs
+          variant="scrollable"
+          value={tab}
+          onChange={handleTabChange}
+          allowScrollButtonsMobile
+          aria-label="Método de inscripción"
+        >
           <Tab label="Buscar existente" value="buscar" />
           <Tab label="Crear nuevo" value="crear" />
           <Tab label="Carga masiva (Excel)" value="importar" />
@@ -192,37 +201,56 @@ export default function AulaCursanteAddDialog({ open, onClose, aulaId, onCreated
 
         {tab === "crear" && (
           <Stack spacing={2}>
-            <TextField name="dni" label="DNI" value={form.dni} onChange={handleChange} required />
-            <TextField
+            <FormTextField
+              name="dni"
+              label="DNI"
+              value={form.dni}
+              onChange={handleChange}
+              required
+            />
+            <FormTextField
               name="nombre"
               label="Nombre"
               value={form.nombre}
               onChange={handleChange}
               required
             />
-            <TextField
+            <FormTextField
               name="apellido"
               label="Apellido"
               value={form.apellido}
               onChange={handleChange}
               required
             />
-            <DistritoCursante value={form.distritoId} onChange={distritoId => setForm(prev => ({ ...prev, distritoId }))} />
-            <TextField name="email" label="Email" value={form.email} onChange={handleChange} />
-            <TextField
+            <DistritoCursante
+              value={form.distritoId}
+              onChange={(distritoId) => setForm((prev) => ({ ...prev, distritoId }))}
+            />
+            <FormTextField
+              name="email"
+              label="Correo electrónico"
+              value={form.email}
+              onChange={handleChange}
+            />
+            <FormTextField
               name="celular"
               label="Celular"
               value={form.celular}
               onChange={handleChange}
             />
-            <TextField name="titulo" label="Título" value={form.titulo} onChange={handleChange} />
+            <FormTextField
+              name="titulo"
+              label="Título"
+              value={form.titulo}
+              onChange={handleChange}
+            />
           </Stack>
         )}
 
         {tab === "importar" && (
           <Stack spacing={2}>
             <Typography variant="body2" color="text.secondary">
-              Subi un archivo Excel con los campos:{" "}
+              Subí un archivo Excel con los campos:{" "}
               <strong>dni, nombre, apellido, email, celular, titulo</strong>
             </Typography>
             <input type="file" accept=".xlsx,.xls" onChange={handleFileChange} />

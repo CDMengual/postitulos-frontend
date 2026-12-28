@@ -2,19 +2,12 @@
 
 import { toast, ToastOptions } from "react-hot-toast";
 
-const DEFAULT_ERROR_MESSAGE =
-  "Ocurrió un error. Por favor vuelva a intentar.";
+const DEFAULT_ERROR_MESSAGE = "Ocurrió un error. Volvé a intentarlo.";
 
 const DEFAULT_LOADING_MESSAGE = "Cargando...";
 
 const defaultOptions: ToastOptions = {
-  duration: 2500,
   position: "top-right",
-    style: {
-    maxWidth: "600px", 
-    width: "auto",     
-    whiteSpace: "nowrap", 
-  },
 };
 
 type PromiseMessages<T> = {
@@ -33,11 +26,7 @@ export const appToast = {
       ...options,
     }),
 
-  promise: <T>(
-    promise: Promise<T>,
-    messages: PromiseMessages<T>,
-    options?: ToastOptions
-  ) =>
+  promise: <T>(promise: Promise<T>, messages: PromiseMessages<T>, options?: ToastOptions) =>
     toast.promise(
       promise,
       {

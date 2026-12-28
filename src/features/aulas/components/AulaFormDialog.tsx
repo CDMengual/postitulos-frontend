@@ -1,5 +1,7 @@
 "use client";
 
+import ActionButton from "@/shared/components/ui/ActionButton";
+import ActionIconButton from "@/shared/components/ui/ActionIconButton";
 import FormDialog from "@/shared/components/ui/FormDialog";
 import DialogIcon from "@mui/icons-material/ClassOutlined";
 import {
@@ -12,7 +14,6 @@ import {
   Tab,
   Box,
   Typography,
-  IconButton,
   Paper,
   Alert,
 } from "@mui/material";
@@ -152,7 +153,12 @@ export default function AulaFormDialog({ open, onClose, onSaved }: Props) {
       actions={
         <>
           {tab === "individual" ? (
-            <Button
+            <ActionButton
+              disabledHint={
+                !form.cohorteId
+                  ? "Seleccioná una cohorte."
+                  : "Seleccioná un referente y un instituto."
+              }
               loading={loading}
               variant="contained"
               onClick={handleCreateIndividual}
@@ -163,9 +169,15 @@ export default function AulaFormDialog({ open, onClose, onSaved }: Props) {
               }
             >
               Crear aula
-            </Button>
+            </ActionButton>
           ) : (
-            <Button
+            <ActionButton
+              disabledHint={
+                !massive.cohorteId
+                  ? "Seleccioná una cohorte."
+                  : "Revisá los referentes y distribuí el total de aulas."
+              }
+              loading={loading}
               variant="contained"
               disabled={
                 loading ||
@@ -176,15 +188,21 @@ export default function AulaFormDialog({ open, onClose, onSaved }: Props) {
               onClick={handleCreateMassive}
             >
               Crear aulas
-            </Button>
+            </ActionButton>
           )}
         </>
       }
     >
       <Box>
-        <Tabs variant="scrollable" value={tab} onChange={handleTabChange} sx={{ ml: 1 }}>
+        <Tabs
+          variant="scrollable"
+          value={tab}
+          onChange={handleTabChange}
+          allowScrollButtonsMobile
+          aria-label="Tipo de creación de aulas"
+        >
           <Tab label="Crear aula" value="individual" />
-          <Tab label="Creacion masiva" value="masivo" />
+          <Tab label="Creación masiva" value="masivo" />
         </Tabs>
       </Box>
 
@@ -311,9 +329,13 @@ export default function AulaFormDialog({ open, onClose, onSaved }: Props) {
                       sx={{ width: 120 }}
                       inputProps={{ min: 1 }}
                     />
-                    <IconButton color="error" onClick={() => handleRemoveReferente(index)}>
+                    <ActionIconButton
+                      aria-label="Quitar referente"
+                      color="error"
+                      onClick={() => handleRemoveReferente(index)}
+                    >
                       <DeleteIcon />
-                    </IconButton>
+                    </ActionIconButton>
                   </Stack>
                 ))}
               </Stack>

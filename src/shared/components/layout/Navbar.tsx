@@ -1,5 +1,6 @@
 "use client";
 
+import { glass } from "@/shared/theme/gestionGlass";
 import {
   AppBar,
   Toolbar,
@@ -19,6 +20,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUserContext } from "@/shared/components/providers/UserProvider";
 import api from "@/shared/api/client";
+import { isAxiosError } from "axios";
+import { appToast } from "@/shared/lib/toast";
 import {
   KeyboardArrowDown,
   Logout,
@@ -45,14 +48,34 @@ export default function Navbar() {
     setAnchorEl(null);
   };
 
+  const [loggingOut, setLoggingOut] = useState(false);
   const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
     handleMenuClose();
     try {
-      await api.post("/auth/logout");
+      try {
+        await api.post("/auth/logout", null, { timeout: 8000 });
+      } catch (error) {
+        const apiUrl = new URL(api.defaults.baseURL ?? "/api", window.location.href);
+        if (
+          !isAxiosError(error) ||
+          (error.response && error.response.status < 500) ||
+          apiUrl.hostname !== window.location.hostname
+        ) {
+          throw error;
+        }
+        const result = await fetch("/auth/clear-session", {
+          method: "POST",
+          signal: AbortSignal.timeout(8000),
+        });
+        if (result.status !== 204) throw error;
+      }
       setUser(null);
-      router.push("/auth/login");
-    } catch (error) {
-      console.error("Error al cerrar sesión", error);
+      window.location.replace("/auth/login");
+    } catch {
+      setLoggingOut(false);
+      appToast.error("No se pudo cerrar la sesión. Volvé a intentarlo.");
     }
   };
 
@@ -67,9 +90,22 @@ export default function Navbar() {
       position="sticky"
       color="primary"
       elevation={0}
-      sx={{ zIndex: 1100, boxShadow: "0 2px 8px rgba(15,23,42,.08)" }}
+      sx={{
+        zIndex: 1100,
+        top: "var(--nav-inset)",
+        borderRadius: { xs: "16px", md: "20px" },
+        backgroundColor: "#007887",
+        color: "#fff",
+        backgroundImage:
+          "linear-gradient(110deg,rgba(0,174,195,.36),rgba(0,149,170,.18) 48%,rgba(0,64,86,.56))",
+        ...glass("rgba(0,98,114,.94)", 18),
+        boxShadow:
+          "inset 0 1px 0 rgba(255,255,255,.48), inset 0 0 0 1px rgba(255,255,255,.16),0 6px 18px rgba(9,69,82,.15)",
+      }}
     >
-      <Toolbar sx={{ gap: { xs: 1, sm: 2 } }}>
+      <Toolbar
+        sx={{ gap: { xs: 0.5, sm: 1, lg: 2 }, pl: { xs: 2, sm: 2.5 }, pr: { xs: 1, sm: 1.5 } }}
+      >
         {mobile && (
           <IconButton
             color="inherit"
@@ -86,7 +122,7 @@ export default function Navbar() {
           noWrap
           sx={{ flex: 1, color: "inherit", fontSize: { xs: 16, sm: 20 }, fontWeight: 600 }}
         >
-          <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+          <Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>
             Gestión —{" "}
           </Box>
           Postítulos DPES
@@ -103,12 +139,19 @@ export default function Navbar() {
           aria-haspopup="menu"
           aria-expanded={Boolean(anchorEl)}
           onClick={handleMenuOpen}
+          disabled={loggingOut}
           sx={{
             gap: 1.25,
             py: 0.5,
-            px: { xs: 0, sm: 1 },
-            borderRadius: 2,
-            "&:hover, &:focus-visible": { bgcolor: "rgba(0,0,0,.09)" },
+            pl: { xs: 0.5, sm: 2 },
+            pr: { xs: 0.5, sm: 1 },
+            borderRadius: "32px",
+            bgcolor: anchorEl ? "rgba(255,255,255,.18)" : "rgba(255,255,255,.08)",
+            boxShadow: "inset 0 0 0 1px rgba(255,255,255,.23)",
+            "@media (prefers-reduced-motion: no-preference)": {
+              transition: "background-color 180ms",
+            },
+            "&:hover, &:focus-visible": { bgcolor: "rgba(255,255,255,.16)" },
           }}
         >
           <Stack
@@ -143,7 +186,7 @@ export default function Navbar() {
             sx={{
               display: { xs: "none", sm: "block" },
               transform: anchorEl ? "rotate(180deg)" : "none",
-              transition: "transform .2s",
+              "@media (prefers-reduced-motion: no-preference)": { transition: "transform 180ms" },
             }}
           />
         </ButtonBase>
@@ -157,9 +200,8 @@ export default function Navbar() {
             paper: {
               sx: {
                 mt: 1,
-                borderRadius: 3,
                 minWidth: 230,
-                boxShadow: "0 6px 24px rgba(15,23,42,.14)",
+                maxWidth: "calc(100vw - 32px)",
               },
             },
             list: {

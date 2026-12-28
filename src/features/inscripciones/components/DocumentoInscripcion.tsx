@@ -1,5 +1,6 @@
 "use client";
 
+import ActionButton from "@/shared/components/ui/ActionButton";
 import { useEffect, useState } from "react";
 import {
   Alert,
@@ -27,7 +28,8 @@ interface Props {
 export default function DocumentoInscripcion({ id, tipo, path, initial, onSaving }: Props) {
   const title = tipo === "dni" ? "DNI" : "Título";
   const [revision, setRevision] = useState(initial);
-  const [saving, setSaving] = useState(false);
+  const [pending, setPending] = useState<RevisionAdjunto | undefined>(undefined);
+  const saving = pending !== undefined;
   const [file, setFile] = useState<{ url: string; pdf: boolean; name: string }>();
   const [external, setExternal] = useState<string>();
   const [error, setError] = useState(false);
@@ -71,7 +73,7 @@ export default function DocumentoInscripcion({ id, tipo, path, initial, onSaving
   }, [id, tipo, path, attempt]);
 
   async function save(next: RevisionAdjunto) {
-    setSaving(true);
+    setPending(next);
     onSaving(true);
     try {
       await api.patch(`/inscripciones/${id}/documentos/${tipo}`, { revision: next });
@@ -79,13 +81,13 @@ export default function DocumentoInscripcion({ id, tipo, path, initial, onSaving
     } catch {
       appToast.error("No se pudo guardar la revisión del documento");
     } finally {
-      setSaving(false);
+      setPending(undefined);
       onSaving(false);
     }
   }
 
   return (
-    <Paper variant="outlined" sx={{ p: 2, minWidth: 0 }}>
+    <Paper variant="outlined" sx={{ p: 2, minWidth: 0, borderRadius: "16px" }}>
       <Stack spacing={1.5}>
         <Stack direction="row" alignItems="center" justifyContent="space-between">
           <Typography variant="h6">{title}</Typography>
@@ -225,26 +227,41 @@ export default function DocumentoInscripcion({ id, tipo, path, initial, onSaving
         )}
         {path && (
           <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
-            <Button
+            <ActionButton
               size="small"
               variant="outlined"
               color="success"
+              loading={pending === "VERIFICADO"}
+              disabledHint={
+                saving
+                  ? undefined
+                  : revision === "VERIFICADO"
+                    ? "El documento ya está verificado."
+                    : "Esperá a que se cargue el documento para verificarlo."
+              }
               disabled={saving || (!file && !external) || revision === "VERIFICADO"}
               onClick={() => save("VERIFICADO")}
             >
               Verificar
-            </Button>
-            <Button
+            </ActionButton>
+            <ActionButton
               size="small"
               variant="outlined"
               color="warning"
+              loading={pending === "OBSERVADO"}
+              disabledHint={saving ? undefined : "El documento ya está observado."}
               disabled={saving || revision === "OBSERVADO"}
               onClick={() => save("OBSERVADO")}
             >
               Observar
-            </Button>
+            </ActionButton>
             {revision && (
-              <Button size="small" disabled={saving} onClick={() => save(null)}>
+              <Button
+                size="small"
+                loading={pending === null}
+                disabled={saving}
+                onClick={() => save(null)}
+              >
                 Volver a pendiente
               </Button>
             )}

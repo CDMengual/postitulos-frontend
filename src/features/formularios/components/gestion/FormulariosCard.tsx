@@ -1,12 +1,12 @@
 "use client";
 
+import ActionIconButton from "@/shared/components/ui/ActionIconButton";
 import {
   Card,
   CardContent,
   Typography,
   Stack,
   Chip,
-  IconButton,
   CardHeader,
   Menu,
   MenuItem,
@@ -32,10 +32,7 @@ export default function FormulariosCard({ data, onDelete, onEdit }: Props) {
   const [menuFormulario, setMenuFormulario] = useState<Formulario | null>(null);
   const openMenu = Boolean(anchorEl);
 
-  const handleMenuOpen = (
-    event: React.MouseEvent<HTMLElement>,
-    formulario: Formulario
-  ) => {
+  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>, formulario: Formulario) => {
     setAnchorEl(event.currentTarget);
     setMenuFormulario(formulario);
   };
@@ -46,8 +43,7 @@ export default function FormulariosCard({ data, onDelete, onEdit }: Props) {
   };
 
   const handleView = () => {
-    if (menuFormulario)
-      router.push(`/gestion/formularios/${menuFormulario.id}`);
+    if (menuFormulario) router.push(`/gestion/formularios/${menuFormulario.id}`);
     handleMenuClose();
   };
 
@@ -66,11 +62,7 @@ export default function FormulariosCard({ data, onDelete, onEdit }: Props) {
           <Card key={f.id} variant="hoverable">
             <CardHeader
               title={
-                <Stack
-                  direction="row"
-                  justifyContent="space-between"
-                  alignItems="start"
-                >
+                <Stack direction="row" justifyContent="space-between" alignItems="start">
                   <Typography className="cardTitle">{f.nombre}</Typography>
 
                   <Stack direction="row" spacing={1} flexWrap="wrap">
@@ -81,31 +73,35 @@ export default function FormulariosCard({ data, onDelete, onEdit }: Props) {
                         variant="outlined"
                       />
                     ) : (
-                      <Pill
-                        label="Sin código"
-                        color="default"
-                        variant="outlined"
-                      />
+                      <Pill label="Sin código" color="default" variant="outlined" />
                     )}
                   </Stack>
                 </Stack>
               }
               subheader={f.descripcion || "Sin descripción"}
               action={
-                <IconButton aria-label={"Acciones de " + f.nombre} onClick={(e) => handleMenuOpen(e, f)}>
+                <ActionIconButton
+                  aria-haspopup="menu"
+                  aria-label={"Acciones de " + f.nombre}
+                  onClick={(e) => handleMenuOpen(e, f)}
+                >
                   <MoreVertIcon />
-                </IconButton>
+                </ActionIconButton>
               }
             />
 
             <CardContent>
-              <Chip
-                label={`${f.campos.length} campos`}
-                color="default"
-                size="small"
-              />
-              {f.bloqueado && <Chip sx={{ml:1}} size="small" label="Con inscripciones · solo lectura" />}
-              {!!f.cohortes?.length && <Chip sx={{ml:1}} size="small" label={"Cohortes vinculadas · " + f.cohortes.length} />}
+              <Chip label={`${f.campos.length} campos`} color="default" size="small" />
+              {f.bloqueado && (
+                <Chip sx={{ ml: 1 }} size="small" label="Con inscripciones · solo lectura" />
+              )}
+              {!!f.cohortes?.length && (
+                <Chip
+                  sx={{ ml: 1 }}
+                  size="small"
+                  label={"Cohortes vinculadas · " + f.cohortes.length}
+                />
+              )}
             </CardContent>
           </Card>
         ))}
@@ -121,15 +117,25 @@ export default function FormulariosCard({ data, onDelete, onEdit }: Props) {
           Ver detalle
         </MenuItem>
 
-        <MenuItem disabled={menuFormulario?.bloqueado} onClick={() => {
-          if (menuFormulario) onEdit(menuFormulario,false);
-          handleMenuClose();
-        }}>Editar</MenuItem>
-        <MenuItem onClick={() => {
-          if (menuFormulario) onEdit(menuFormulario,true);
-          handleMenuClose();
-        }}>Duplicar</MenuItem>
-        <MenuItem disabled={!!menuFormulario?.cohortes?.length}
+        <MenuItem
+          disabled={menuFormulario?.bloqueado}
+          onClick={() => {
+            if (menuFormulario) onEdit(menuFormulario, false);
+            handleMenuClose();
+          }}
+        >
+          Editar
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            if (menuFormulario) onEdit(menuFormulario, true);
+            handleMenuClose();
+          }}
+        >
+          Duplicar
+        </MenuItem>
+        <MenuItem
+          disabled={!!menuFormulario?.cohortes?.length}
           onClick={() => {
             if (menuFormulario) {
               onDelete(menuFormulario);

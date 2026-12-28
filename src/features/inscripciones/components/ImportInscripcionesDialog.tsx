@@ -1,5 +1,6 @@
 "use client";
 
+import ActionButton from "@/shared/components/ui/ActionButton";
 import FormDialog from "@/shared/components/ui/FormDialog";
 import DialogIcon from "@mui/icons-material/UploadFileOutlined";
 import { useEffect, useState } from "react";
@@ -137,23 +138,32 @@ export default function ImportInscripcionesDialog({
       actions={
         <>
           {!result && (
-            <Button
+            <ActionButton
+              disabledHint={
+                loadingCohortes
+                  ? "Cargando cohortes…"
+                  : !cohorteId
+                    ? "Seleccioná una cohorte."
+                    : "Seleccioná un archivo CSV."
+              }
+              loading={phase === "preview"}
               variant="outlined"
               onClick={analyze}
               disabled={busy || !file || !cohorteId || loadingCohortes}
             >
               Revisar archivo
-            </Button>
+            </ActionButton>
           )}
           {!result && preview && (
-            <Button
-              loading={busy}
+            <ActionButton
+              disabledHint="No hay inscripciones válidas para importar."
+              loading={phase === "import"}
               variant="contained"
               onClick={commit}
               disabled={busy || !preview.validas}
             >
               Importar {preview.validas} inscripciones
-            </Button>
+            </ActionButton>
           )}
         </>
       }
@@ -230,7 +240,7 @@ export default function ImportInscripcionesDialog({
                 Descargar plantilla
               </Button>
               <Typography variant="body2" sx={{ overflowWrap: "anywhere" }}>
-                {file?.name || "Ningun archivo seleccionado"}
+                {file?.name || "Ningún archivo seleccionado"}
               </Typography>
             </Stack>
             <Typography variant="body2" color="text.secondary">

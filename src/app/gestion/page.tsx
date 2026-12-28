@@ -25,23 +25,11 @@ import { appToast } from "@/shared/lib/toast";
 import { useDashboardDemo } from "@/features/dashboard/demo/mode";
 
 export default function GestionIndex() {
-  const { dashboardDemo, setDemo } = useDashboardDemo();
-  return (
-    <DashboardPage
-      key={dashboardDemo ? "demo" : "real"}
-      dashboardDemo={dashboardDemo}
-      exitDemo={() => setDemo(false)}
-    />
-  );
+  const { dashboardDemo } = useDashboardDemo();
+  return <DashboardPage key={dashboardDemo ? "demo" : "real"} dashboardDemo={dashboardDemo} />;
 }
 
-function DashboardPage({
-  dashboardDemo,
-  exitDemo,
-}: {
-  dashboardDemo: boolean;
-  exitDemo: () => void;
-}) {
+function DashboardPage({ dashboardDemo }: { dashboardDemo: boolean }) {
   const router = useRouter();
   const { user, loading: userLoading } = useUserContext();
   const currentYear = new Date().getFullYear();
@@ -66,9 +54,16 @@ function DashboardPage({
     return deriveDashboardView(dashboard, activeTab, selectedHistoricalYear);
   }, [activeTab, dashboard, selectedHistoricalYear]);
 
-  const summaryMetrics = useMemo(() => {
-    return getSummaryMetrics(activeTab, currentView?.resumen ?? createEmptyResumen());
-  }, [activeTab, currentView]);
+  const year = activeTab === "current" ? currentYear : currentView?.selectedHistoricalYear;
+  const previous =
+    typeof year === "number" && currentView?.availableYears.includes(year)
+      ? dashboard?.porAnio.find((row) => row.anio === year - 1)
+      : undefined;
+  const summaryMetrics = getSummaryMetrics(
+    activeTab,
+    currentView?.resumen ?? createEmptyResumen(),
+    previous?.resumen
+  );
 
   const sortedPostitulos = useMemo(() => {
     if (!currentView) return [];
@@ -108,18 +103,6 @@ function DashboardPage({
         }
       />
 
-      {dashboardDemo && (
-        <Alert
-          severity="warning"
-          action={
-            <Button color="inherit" size="small" onClick={exitDemo}>
-              Salir de la demo
-            </Button>
-          }
-        >
-          Estadísticas de demostración.
-        </Alert>
-      )}
       {error ? (
         <Alert
           severity="error"
@@ -146,7 +129,11 @@ function DashboardPage({
       />
 
       {(dashboard || initialLoading) && (
-        <DashboardSummaryCards metrics={summaryMetrics} loading={initialLoading} />
+        <DashboardSummaryCards
+          metrics={summaryMetrics}
+          comparisonYear={previous?.anio}
+          loading={initialLoading}
+        />
       )}
       {initialLoading && <ContentLoading variant="charts" label="Cargando gráficos" />}
 
@@ -157,8 +144,7 @@ function DashboardPage({
               Sin datos para mostrar
             </Typography>
             <Typography color="text.secondary">
-              El endpoint respondio correctamente, pero todavia no hay informacion cargada para este
-              alcance.
+              No hay registros para este período. Probá con otro año en Histórico.
             </Typography>
           </CardContent>
         </Card>

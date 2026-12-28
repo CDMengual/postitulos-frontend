@@ -1,4 +1,5 @@
 "use client";
+import ActionButton from "@/shared/components/ui/ActionButton";
 import { useUserContext } from "@/shared/components/providers/UserProvider";
 
 import { panelStyle } from "@/shared/theme/gestion";
@@ -171,9 +172,21 @@ function Ficha({ id }: { id: number }) {
           title={`${inscripcion.apellido}, ${inscripcion.nombre}`}
           description={
             <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1}>
-              <Pill label={estadoMeta.label} color={estadoMeta.color} variant="filled" />
-              <Pill label={documentacionMeta.label} color={documentacionMeta.color} />
-              {user?.rol === "ADMIN" && <Button size="small" href={"/gestion/auditoria?inscripcion=" + id}>Ver historial</Button>}
+              <Pill
+                label={"Inscripción · " + estadoMeta.label}
+                color={estadoMeta.color}
+                variant="filled"
+              />
+              <Pill
+                variant="outlined"
+                label={"Documentación · " + documentacionMeta.label}
+                color={documentacionMeta.color}
+              />
+              {user?.rol === "ADMIN" && (
+                <Button size="small" href={"/gestion/auditoria?inscripcion=" + id}>
+                  Ver historial
+                </Button>
+              )}
             </Stack>
           }
           actions={
@@ -200,10 +213,10 @@ function Ficha({ id }: { id: number }) {
           <Paper variant="outlined" sx={{ ...panelStyle, p: { xs: 2, sm: 3 } }}>
             <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
               <FormControl size="small" sx={{ minWidth: 230 }}>
-                <InputLabel id="estado-label">Estado</InputLabel>
+                <InputLabel id="estado-label">Estado de inscripción</InputLabel>
                 <Select
                   labelId="estado-label"
-                  label="Estado"
+                  label="Estado de inscripción"
                   value={inscripcion.estado}
                   onChange={handleEstadoChange}
                   disabled={savingEstado}
@@ -217,10 +230,10 @@ function Ficha({ id }: { id: number }) {
               </FormControl>
 
               <FormControl size="small" sx={{ minWidth: 230 }}>
-                <InputLabel id="documentacion-label">Documentacion</InputLabel>
+                <InputLabel id="documentacion-label">Documentación</InputLabel>
                 <Select
                   labelId="documentacion-label"
-                  label="Documentacion"
+                  label="Documentación"
                   value={inscripcion.documentacion}
                   onChange={handleDocumentacionChange}
                   disabled={savingDocumentacion}
@@ -318,7 +331,9 @@ function Ficha({ id }: { id: number }) {
               />
 
               <Stack direction="row" justifyContent="flex-end">
-                <Button
+                <ActionButton
+                  loading={savingObservaciones}
+                  disabledHint="Modificá las observaciones para guardar los cambios."
                   variant="contained"
                   size="small"
                   onClick={() => void saveObservaciones()}
@@ -327,7 +342,7 @@ function Ficha({ id }: { id: number }) {
                   }
                 >
                   Guardar observaciones
-                </Button>
+                </ActionButton>
               </Stack>
             </Stack>
           </Paper>

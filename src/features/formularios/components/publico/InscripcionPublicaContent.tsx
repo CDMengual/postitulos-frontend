@@ -24,7 +24,8 @@ import {
   CalendarMonthOutlined,
   SchoolOutlined,
 } from "@mui/icons-material";
-import theme, { panelStyle } from "@/shared/theme/gestion";
+import theme from "@/shared/theme/gestionGlass";
+import { panelStyle } from "@/shared/theme/gestion";
 import Formulario from "./Formulario";
 import type { CohortePublica } from "@/features/cohortes/model/types";
 import { useCohortesEnInscripcion } from "@/features/formularios/hooks/useCohortesEnInscripcion";
@@ -252,7 +253,7 @@ export default function InscripcionPublicaContent() {
                             "Ver requisitos e inscribirme en " + c.postitulo.nombre + " " + c.anio
                           }
                           onClick={() => select(String(c.id))}
-                          sx={{ minHeight: 44, borderRadius: "10px", color: "#082d36" }}
+                          sx={{ minHeight: 44, borderRadius: "10px" }}
                         >
                           Ver requisitos e inscribirme
                         </Button>

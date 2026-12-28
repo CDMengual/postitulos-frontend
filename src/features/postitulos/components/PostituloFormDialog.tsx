@@ -1,12 +1,13 @@
 "use client";
 
+import ActionButton from "@/shared/components/ui/ActionButton";
 import { useFormDraft } from "@/shared/hooks/useFormDraft";
 import FormDialog from "@/shared/components/ui/FormDialog";
 import DialogIcon from "@mui/icons-material/SchoolOutlined";
 import { useState } from "react";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
-import { Button, CircularProgress, MenuItem, Stack, TextField, Typography } from "@mui/material";
+import { Button, MenuItem, Stack, TextField, Typography } from "@mui/material";
 import { savePostitulo, type PostituloFormData } from "@/features/postitulos/api";
 import { Postitulo } from "@/features/postitulos/model/types";
 import { buildPostituloPayload } from "@/features/postitulos/api/savePostitulo";
@@ -140,7 +141,9 @@ export default function PostituloFormDialog({ open, onClose, onSaved, postitulo 
       maxWidth="md"
       actions={
         <>
-          <Button
+          <ActionButton
+            disabledHint="Revisá los enlaces de los documentos."
+            loading={loading}
             onClick={handleSubmit}
             variant="contained"
             disabled={
@@ -150,14 +153,8 @@ export default function PostituloFormDialog({ open, onClose, onSaved, postitulo 
               )
             }
           >
-            {loading ? (
-              <CircularProgress size={14} color="inherit" />
-            ) : postitulo ? (
-              "Guardar cambios"
-            ) : (
-              "Crear postitulo"
-            )}
-          </Button>
+            {postitulo ? "Guardar cambios" : "Crear postítulo"}
+          </ActionButton>
         </>
       }
     >

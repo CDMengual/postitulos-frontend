@@ -1,5 +1,10 @@
 "use client";
 
+import ActionButton from "@/shared/components/ui/ActionButton";
+import FormDialog from "@/shared/components/ui/FormDialog";
+import { panelStyle } from "@/shared/theme/gestion";
+import WarningAmberRounded from "@mui/icons-material/WarningAmberRounded";
+import ActionIconButton from "@/shared/components/ui/ActionIconButton";
 import { useEffect, useState } from "react";
 import {
   Alert,
@@ -7,7 +12,6 @@ import {
   Button,
   Checkbox,
   FormControlLabel,
-  IconButton,
   MenuItem,
   Paper,
   Stack,
@@ -188,8 +192,9 @@ function Editor({
     window.addEventListener("beforeunload", confirm);
     return () => window.removeEventListener("beforeunload", confirm);
   }, [dirty, draft, draftKey]);
+  const [discard, setDiscard] = useState(false);
   function cancel() {
-    if (dirty && !window.confirm("¿Descartar los cambios sin guardar?")) return;
+    setDiscard(false);
     pendientes.delete(draftKey);
     router.replace(listado);
   }
@@ -265,12 +270,36 @@ function Editor({
             : "Configurá los requisitos y las preguntas del postítulo."
         }
         actions={
-          <Button startIcon={<ArrowBack />} disabled={busy} onClick={cancel}>
+          <Button
+            startIcon={<ArrowBack />}
+            disabled={busy}
+            onClick={() => (dirty ? setDiscard(true) : cancel())}
+          >
             Volver a formularios
           </Button>
         }
       />
-      <Paper variant="outlined" sx={{ position: "sticky", top: 0, zIndex: 2, p: 1.5 }}>
+      <FormDialog
+        open={discard}
+        icon={<WarningAmberRounded />}
+        title="¿Descartar cambios?"
+        busy={busy}
+        destructive
+        maxWidth="xs"
+        cancelLabel="Seguir editando"
+        onClose={() => setDiscard(false)}
+        actions={
+          <Button color="error" variant="contained" onClick={cancel}>
+            Descartar
+          </Button>
+        }
+      >
+        Si volvés al listado, perderás los cambios sin guardar de este formulario.
+      </FormDialog>
+      <Paper
+        variant="outlined"
+        sx={{ ...panelStyle, position: "sticky", top: 0, zIndex: 2, p: 1.5 }}
+      >
         <Stack
           direction="row"
           gap={1}
@@ -292,15 +321,15 @@ function Editor({
             >
               {preview ? "Volver al editor" : "Vista previa"}
             </Button>
-            <Button variant="contained" disabled={busy || (edit && !dirty)} onClick={save}>
-              {busy
-                ? "Guardando…"
-                : edit
-                  ? "Guardar cambios"
-                  : copia
-                    ? "Guardar copia"
-                    : "Guardar formulario"}
-            </Button>
+            <ActionButton
+              variant="contained"
+              loading={busy}
+              disabled={edit && !dirty}
+              disabledHint="Modificá el formulario para guardar los cambios."
+              onClick={save}
+            >
+              {edit ? "Guardar cambios" : copia ? "Guardar copia" : "Guardar formulario"}
+            </ActionButton>
           </Stack>
         </Stack>
         {error && (
@@ -333,7 +362,7 @@ function Editor({
           }}
         >
           <Stack spacing={2}>
-            <Stack component={Paper} variant="outlined" spacing={2} sx={{ p: 2.5 }}>
+            <Stack component={Paper} variant="outlined" spacing={2} sx={{ ...panelStyle, p: 2.5 }}>
               <Typography variant="h6">Datos del formulario</Typography>
               {copia && (
                 <Alert severity="info">La copia se guarda sin cohortes ni inscripciones.</Alert>
@@ -419,7 +448,7 @@ function Editor({
                           {i + 1} · {tipos[c.type]}
                         </Typography>
                         {[-1, 1].map((step) => (
-                          <IconButton
+                          <ActionIconButton
                             key={step}
                             size="small"
                             aria-label={(step < 0 ? "Subir " : "Bajar ") + c.label}
@@ -427,16 +456,16 @@ function Editor({
                             onClick={() => move(i, step)}
                           >
                             {step < 0 ? <ArrowUpward /> : <ArrowDownward />}
-                          </IconButton>
+                          </ActionIconButton>
                         ))}
-                        <IconButton
+                        <ActionIconButton
                           size="small"
                           aria-label={"Quitar " + c.label}
                           disabled={locked}
                           onClick={() => update(fields.filter((f) => f !== c))}
                         >
                           <DeleteOutline />
-                        </IconButton>
+                        </ActionIconButton>
                       </Stack>
                       <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
                         <TextField

@@ -1,5 +1,6 @@
 "use client";
 
+import { panelStyle } from "@/shared/theme/gestion";
 import {
   Stack,
   Paper,
@@ -52,7 +53,7 @@ export default function FormularioPreview({ formulario }: Props) {
   }, []);
 
   return (
-    <Paper sx={{ p: 4, borderRadius: 3, boxShadow: 2 }}>
+    <Paper sx={{ ...panelStyle, p: { xs: 2, sm: 3 } }}>
       <Stack spacing={3}>
         {formulario.campos
           .filter((campo) => campo.id !== "region_residencia")

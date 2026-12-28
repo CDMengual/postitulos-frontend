@@ -1,5 +1,6 @@
 "use client";
 
+import { appToast } from "@/shared/lib/toast";
 import Typography from "@mui/material/Typography";
 import { useFormDraft } from "@/shared/hooks/useFormDraft";
 import FormDialog from "@/shared/components/ui/FormDialog";
@@ -65,8 +66,8 @@ export default function CohorteFormDialog({ open, onClose, onSaved, cohorte }: P
         setPostitulos(dependencies.postitulos);
         setFormularios(dependencies.formularios);
         setInstitutos(dependencies.institutos);
-      } catch (err) {
-        console.error("Error cargando datos de cohorte:", err);
+      } catch {
+        appToast.error("No se pudieron cargar las opciones de la cohorte.");
       }
     };
     void fetchData();
@@ -83,10 +84,11 @@ export default function CohorteFormDialog({ open, onClose, onSaved, cohorte }: P
 
       await saveCohorte(form, cohorte?.id);
 
+      appToast.success(cohorte ? "Cohorte actualizada" : "Cohorte creada");
       onSaved();
       onClose();
-    } catch (err) {
-      console.error("Error guardando cohorte:", err);
+    } catch {
+      appToast.error("No se pudo guardar la cohorte. Revisá los datos y volvé a intentarlo.");
     } finally {
       setLoading(false);
     }

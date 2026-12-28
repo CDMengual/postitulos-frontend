@@ -16,7 +16,7 @@ export default function DetailTabs({ sections }: { sections: (Section | false | 
         aria-label="Secciones de la ficha"
         value={active}
         onChange={(_, value) => setIndex(value)}
-        sx={{ borderBottom: 1, borderColor: "divider", px: 1 }}
+        sx={{ m: 1.5, maxWidth: "calc(100% - 24px)", mb: 0 }}
       >
         {items.map(({ label }, i) => (
           <Tab key={label} label={label} id={id + "-tab-" + i} aria-controls={id + "-panel-" + i} />

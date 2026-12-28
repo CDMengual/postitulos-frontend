@@ -69,7 +69,8 @@ export default function PerfilPage() {
               value={tab}
               onChange={(_, newValue: 0 | 1) => setTab(newValue)}
               variant="fullWidth"
-              sx={{ mb: 2 }}
+              aria-label="Secciones del perfil"
+              sx={{ mb: 2, width: "100%" }}
             >
               <Tab label="Aulas asignadas" />
               <Tab label="Seguridad" />

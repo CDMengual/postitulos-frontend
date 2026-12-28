@@ -1,9 +1,10 @@
 "use client";
 
+import ActionButton from "@/shared/components/ui/ActionButton";
 import FormDialog from "@/shared/components/ui/FormDialog";
 import DialogIcon from "@mui/icons-material/ClassOutlined";
 import { useMemo, useState } from "react";
-import { Autocomplete, Button, CircularProgress, Skeleton, Stack, TextField } from "@mui/material";
+import { Autocomplete, Skeleton, Stack, TextField } from "@mui/material";
 import { Aula } from "@/features/aulas/model/types";
 
 interface Props {
@@ -68,13 +69,21 @@ export default function AssignAulaDialog({
       maxWidth="sm"
       actions={
         <>
-          <Button
+          <ActionButton
+            disabledHint={
+              loadingAulas
+                ? "Cargando aulas…"
+                : !availableAulas.length
+                  ? "No hay aulas disponibles."
+                  : "Seleccioná un aula."
+            }
+            loading={assigning}
             onClick={handleAssign}
             variant="contained"
             disabled={!selectedAula || assigning || loadingAulas || availableAulas.length === 0}
           >
-            {assigning ? <CircularProgress size={16} color="inherit" /> : "Asignar"}
-          </Button>
+            Asignar
+          </ActionButton>
         </>
       }
     >

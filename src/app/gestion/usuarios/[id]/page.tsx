@@ -1,5 +1,7 @@
 "use client";
 
+import FormDialog from "@/shared/components/ui/FormDialog";
+import ManageAccountsOutlined from "@mui/icons-material/ManageAccountsOutlined";
 import { useDashboardDemo } from "@/features/dashboard/demo/mode";
 import { institutosDe } from "@/features/usuarios/model/types";
 import { panelStyle } from "@/shared/theme/gestion";
@@ -21,6 +23,7 @@ import { isAxiosError } from "axios";
 export default function UserDetailPage() {
   const { user: actor, setUser: setActor } = useUserContext();
   const router = useRouter();
+  const [pending, setPending] = useState<"estado" | "revocar" | null>(null);
   const [saving, setSaving] = useState(false);
   const params = useParams();
   const id = params.id;
@@ -54,8 +57,6 @@ export default function UserDetailPage() {
   const ownAccount = user.id === actor?.id;
   const changeAccount = async (action: "estado" | "revocar") => {
     const revoke = action === "revocar";
-    const label = revoke ? "Cerrar todas las sesiones de" : user.activo ? "Desactivar a" : "Activar a";
-    if (!window.confirm("¿" + label + " " + user.email + "?")) return;
     setSaving(true);
     try {
       const url = "/users/" + user.id;
@@ -69,18 +70,49 @@ export default function UserDetailPage() {
         router.replace("/auth/login");
       }
     } catch (error) {
-      const message = isAxiosError(error) && error.response?.status === 400
-        ? error.response.data?.message : null;
+      const message =
+        isAxiosError(error) && error.response?.status === 400 ? error.response.data?.message : null;
       appToast.error(message || "No se pudo actualizar la cuenta");
     } finally {
       setSaving(false);
+      setPending(null);
     }
   };
 
+  const label =
+    pending === "revocar"
+      ? "Cerrar todas las sesiones"
+      : user.activo
+        ? "Desactivar cuenta"
+        : "Activar cuenta";
   const rolMeta = getRolMeta(user.rol);
 
   return (
     <>
+      <FormDialog
+        open={pending !== null}
+        icon={<ManageAccountsOutlined />}
+        title={label}
+        busy={saving}
+        maxWidth="xs"
+        destructive={pending === "revocar" || user.activo}
+        onClose={() => setPending(null)}
+        actions={
+          <Button
+            variant="contained"
+            color={pending === "revocar" || user.activo ? "error" : "primary"}
+            loading={saving}
+            onClick={() => pending && changeAccount(pending)}
+          >
+            Confirmar
+          </Button>
+        }
+      >
+        <Typography>
+          ¿Querés {label.toLowerCase()} para <strong>{user.email}</strong>?
+        </Typography>
+        {ownAccount && <Typography mt={1}>También se cerrará tu sesión actual.</Typography>}
+      </FormDialog>
       <Stack spacing={2}>
         <DetailHeader
           section="usuarios"
@@ -118,24 +150,37 @@ export default function UserDetailPage() {
               <Stack spacing={2}>
                 <Typography variant="h6">Acceso y sesiones</Typography>
                 <Typography>Cuenta {user.activo ? "activa" : "inactiva"}</Typography>
-                <Typography>Último inicio de sesión: {user.ultimoAcceso
-                  ? new Date(user.ultimoAcceso).toLocaleString("es-AR") : "Sin registro"}</Typography>
+                <Typography>
+                  Último inicio de sesión:{" "}
+                  {user.ultimoAcceso
+                    ? new Date(user.ultimoAcceso).toLocaleString("es-AR")
+                    : "Sin registro"}
+                </Typography>
                 <Stack direction="row" gap={1} flexWrap="wrap">
                   {!ownAccount && (
-                    <Button variant="outlined" color={user.activo ? "warning" : "primary"}
-                      disabled={saving} onClick={() => changeAccount("estado")}>
+                    <Button
+                      variant="outlined"
+                      color={user.activo ? "warning" : "primary"}
+                      disabled={saving}
+                      onClick={() => setPending("estado")}
+                    >
                       {user.activo ? "Desactivar cuenta" : "Activar cuenta"}
                     </Button>
                   )}
-                  <Button variant="outlined" disabled={saving || !user.activo}
-                    onClick={() => changeAccount("revocar")}>Cerrar todas las sesiones</Button>
+                  <Button
+                    variant="outlined"
+                    disabled={saving || !user.activo}
+                    onClick={() => setPending("revocar")}
+                  >
+                    Cerrar todas las sesiones
+                  </Button>
                 </Stack>
               </Stack>
             </CardContent>
           </Card>
         )}
 
-        {institutosDe(user).map(instituto=>(
+        {institutosDe(user).map((instituto) => (
           <Card key={instituto.id} sx={{ mt: 4 }}>
             <CardHeader title={<Typography className="cardTitle">Instituto</Typography>} />
             <Divider />
@@ -167,25 +212,63 @@ function Actividad({ id }: { id: number }) {
   useEffect(() => {
     if (dashboardDemo) return;
     const controller = new AbortController();
-    api.get<{data:Resumen}>("/auditoria/actividad/" + id, { signal: controller.signal })
-      .then(r => { if (!controller.signal.aborted) setData(r.data.data); })
-      .catch(() => { if (!controller.signal.aborted) setData(null); });
+    api
+      .get<{ data: Resumen }>("/auditoria/actividad/" + id, { signal: controller.signal })
+      .then((r) => {
+        if (!controller.signal.aborted) setData(r.data.data);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setData(null);
+      });
     return () => controller.abort();
-  }, [dashboardDemo,id]);
-  const values = dashboardDemo ? { ingresos:1, casos:1, revisiones:1, verificadas:1 } : data;
-  return <Card sx={panelStyle}>
-    <CardHeader title="Actividad · últimos 30 días"
-      subheader={dashboardDemo ? "Ejemplo ficticio del Referente Demo. No corresponde a esta cuenta." : "Operaciones exitosas registradas desde que se habilitó la auditoría."} />
-    <CardContent>
-      {values ? <Stack spacing={2}>
-        <Stack direction="row" flexWrap="wrap" gap={3}>
-          {([["ingresos","Ingresos"],["casos","Inscripciones trabajadas"],["revisiones","Revisiones de documentos"],
-            ["verificadas","Inscripciones con documentación verificada"]] as const).map(([field,label]) =>
-            <div key={field}><Typography variant="h5">{values[field]}</Typography><Typography variant="body2">{label}</Typography></div>)}
-        </Stack>
-        <Typography variant="caption">Las inscripciones se cuentan una vez por usuario. Las revisiones incluyen repeticiones y acciones en aulas. Las verificaciones indican cambios a verificada durante el período, independientemente del estado actual.</Typography>
-        <Button sx={{alignSelf:"start"}} href={"/gestion/auditoria?usuario=" + (dashboardDemo ? 2 : id)}>Ver actividad detallada</Button>
-      </Stack> : <Typography>{values === null ? "No se pudo cargar la actividad." : "Cargando actividad…"}</Typography>}
-    </CardContent>
-  </Card>;
+  }, [dashboardDemo, id]);
+  const values = dashboardDemo ? { ingresos: 1, casos: 1, revisiones: 1, verificadas: 1 } : data;
+  return (
+    <Card sx={panelStyle}>
+      <CardHeader
+        title="Actividad · últimos 30 días"
+        subheader={
+          dashboardDemo
+            ? "Ejemplo ficticio del Referente Demo. No corresponde a esta cuenta."
+            : "Operaciones exitosas registradas desde que se habilitó la auditoría."
+        }
+      />
+      <CardContent>
+        {values ? (
+          <Stack spacing={2}>
+            <Stack direction="row" flexWrap="wrap" gap={3}>
+              {(
+                [
+                  ["ingresos", "Ingresos"],
+                  ["casos", "Inscripciones trabajadas"],
+                  ["revisiones", "Revisiones de documentos"],
+                  ["verificadas", "Inscripciones con documentación verificada"],
+                ] as const
+              ).map(([field, label]) => (
+                <div key={field}>
+                  <Typography variant="h5">{values[field]}</Typography>
+                  <Typography variant="body2">{label}</Typography>
+                </div>
+              ))}
+            </Stack>
+            <Typography variant="caption">
+              Las inscripciones se cuentan una vez por usuario. Las revisiones incluyen repeticiones
+              y acciones en aulas. Las verificaciones indican cambios a verificada durante el
+              período, independientemente del estado actual.
+            </Typography>
+            <Button
+              sx={{ alignSelf: "start" }}
+              href={"/gestion/auditoria?usuario=" + (dashboardDemo ? 2 : id)}
+            >
+              Ver actividad detallada
+            </Button>
+          </Stack>
+        ) : (
+          <Typography>
+            {values === null ? "No se pudo cargar la actividad." : "Cargando actividad…"}
+          </Typography>
+        )}
+      </CardContent>
+    </Card>
+  );
 }

@@ -1,8 +1,10 @@
 "use client";
 
+import FormTextField from "@/shared/components/ui/FormTextField";
+import ActionButton from "@/shared/components/ui/ActionButton";
 import FormDialog from "@/shared/components/ui/FormDialog";
 import DialogIcon from "@mui/icons-material/PersonOutline";
-import { Box, Button, Stack, TextField } from "@mui/material";
+import { Box, Stack } from "@mui/material";
 import { ProfileForm } from "@/features/perfil/model/types";
 
 interface Props {
@@ -36,22 +38,23 @@ export default function ProfileEditDialog({
       maxWidth="sm"
       actions={
         <>
-          <Button
+          <ActionButton
+            disabledHint="Modificá algún dato para guardar los cambios."
             loading={saving}
             type="submit"
             form="profile-edit-form"
             variant="contained"
             disabled={saving || disableSubmit}
           >
-            {saving ? "Guardando..." : "Guardar cambios"}
-          </Button>
+            Guardar cambios
+          </ActionButton>
         </>
       }
     >
       <Box id="profile-edit-form" component="form" onSubmit={onSubmit}>
         <Stack spacing={2} mt={0.5}>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-            <TextField
+            <FormTextField
               label="Nombre"
               name="nombre"
               value={form.nombre}
@@ -59,7 +62,7 @@ export default function ProfileEditDialog({
               fullWidth
               required
             />
-            <TextField
+            <FormTextField
               label="Apellido"
               name="apellido"
               value={form.apellido}
@@ -69,7 +72,7 @@ export default function ProfileEditDialog({
             />
           </Stack>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-            <TextField
+            <FormTextField
               label="DNI"
               name="dni"
               value={form.dni}
@@ -77,7 +80,7 @@ export default function ProfileEditDialog({
               fullWidth
               required
             />
-            <TextField
+            <FormTextField
               label="Celular"
               name="celular"
               value={form.celular}
@@ -85,8 +88,8 @@ export default function ProfileEditDialog({
               fullWidth
             />
           </Stack>
-          <TextField
-            label="Correo electronico"
+          <FormTextField
+            label="Correo electrónico"
             name="email"
             type="email"
             value={form.email}

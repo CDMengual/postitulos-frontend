@@ -86,7 +86,7 @@ export default function CursanteDetailPage() {
         )}
 
         <Stack mb={4}>
-          <Accordion defaultExpanded className="customAccordion">
+          <Accordion defaultExpanded>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
               <Box
                 sx={{
@@ -155,7 +155,7 @@ export default function CursanteDetailPage() {
 
         {(cursante.inscripciones ?? []).map((inscripcion) => (
           <Stack key={inscripcion.id} mb={4}>
-            <Accordion className="customAccordion">
+            <Accordion>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                 <Stack direction="row" alignItems="center" spacing={3}>
                   <Typography>{inscripcion.aula?.codigo}</Typography>

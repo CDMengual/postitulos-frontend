@@ -1,5 +1,6 @@
 "use client";
 
+import { glass } from "@/shared/theme/gestionGlass";
 import { useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -43,15 +44,25 @@ export default function Sidebar() {
         sx={{
           width: mobile ? undefined : sidebarWidth,
           flexShrink: 0,
-          transition: "width 0.3s ease",
+          "@media (prefers-reduced-motion: no-preference)": { transition: "width 220ms ease" },
           "& .MuiDrawer-paper": {
             width: mobile ? "min(288px, 88vw)" : sidebarWidth,
             boxSizing: "border-box",
+            ...(!mobile && {
+              left: "var(--nav-inset)",
+              top: "var(--nav-inset)",
+              height: "calc(100dvh - 2 * var(--nav-inset))",
+            }),
+            backgroundImage:
+              "linear-gradient(160deg,rgba(220,249,252,.44),transparent 32%,rgba(235,244,254,.32))",
+            scrollbarWidth: "thin",
             overflowX: "hidden",
-            borderRight: 0,
-            boxShadow: "3px 0 12px rgba(15,23,42,.05)",
-            transition: "width 0.3s ease",
-            borderRadius: mobile ? "0 18px 18px 0" : 0,
+            backgroundColor: "#fff",
+            ...glass("rgba(255,255,255,.83)", 18),
+            border: "1px solid rgba(255,255,255,.85)",
+            boxShadow: "0 6px 22px rgba(19,64,80,.09), inset 0 1px 0 #fff",
+            "@media (prefers-reduced-motion: no-preference)": { transition: "width 220ms ease" },
+            borderRadius: mobile ? "0 18px 18px 0" : "22px",
           },
         }}
       >
@@ -64,14 +75,18 @@ export default function Sidebar() {
               src="/assets/logos/logo_pba.svg"
               alt="Gobierno de la Provincia de Buenos Aires"
               width={132}
-              height={44}
+              height={51}
+              style={{ height: "auto" }}
               priority
             />
           )}
-          <IconButton aria-label={toggleLabel} onClick={toggle} sx={{ color: "#526577" }}>
-            {mobile ? <Close /> : open ? <MenuOpen /> : <ChevronRight />}
-          </IconButton>
+          <Tooltip title={toggleLabel}>
+            <IconButton aria-label={toggleLabel} onClick={toggle} sx={{ color: "#526577" }}>
+              {mobile ? <Close /> : open ? <MenuOpen /> : <ChevronRight />}
+            </IconButton>
+          </Tooltip>
         </Toolbar>
+        <Divider sx={{ mx: 2 }} />
         <Box component="nav" aria-label="Navegación principal" sx={{ p: 1.5 }}>
           {menuGroups.map((group) => {
             const items = group.items.filter((item) => user && item.roles.includes(user.rol));
@@ -118,7 +133,17 @@ export default function Sidebar() {
                           px: 1.5,
                           mb: 0.5,
                           minHeight: 44,
-                          borderRadius: "10px",
+                          borderRadius: "22px",
+                          transition: "none",
+                          "@media (prefers-reduced-motion: no-preference)": {
+                            transition:
+                              "background-color 180ms, color 180ms, box-shadow 180ms, transform 180ms",
+                            "@media (hover:hover)": {
+                              "&:hover:not(.Mui-selected)": {
+                                transform: showLabels ? "translateX(2px)" : "none",
+                              },
+                            },
+                          },
                           justifyContent: showLabels ? "flex-start" : "center",
                           color: "#344054",
                           fontSize: 14,
@@ -127,8 +152,11 @@ export default function Sidebar() {
                           "& svg": { color: "#64748b", fontSize: 22 },
                           "&:hover": { bgcolor: "#f3f7fa" },
                           "&.Mui-selected, &.Mui-selected:hover": {
-                            bgcolor: "#e5f7f9",
-                            color: "primary.dark",
+                            bgcolor: "#007c8c",
+                            backgroundImage: "linear-gradient(110deg,#008091,#006879)",
+                            boxShadow:
+                              "0 3px 9px rgba(0,112,128,.2),inset 0 1px 0 rgba(255,255,255,.3)",
+                            color: "#fff",
                             fontWeight: 600,
                             "& svg": { color: "inherit" },
                           },

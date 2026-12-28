@@ -1,4 +1,6 @@
 "use client";
+import ActionButton from "@/shared/components/ui/ActionButton";
+import UploadFileOutlined from "@mui/icons-material/UploadFileOutlined";
 import FormDialog from "@/shared/components/ui/FormDialog";
 import DialogIcon from "@mui/icons-material/AccountBalanceOutlined";
 import PageHeader from "@/shared/components/ui/PageHeader";
@@ -125,24 +127,31 @@ export default function InscripcionesPage() {
           isAdmin && (
             <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
               <Button
-                variant="contained"
+                variant="outlined"
+                startIcon={<UploadFileOutlined />}
                 disableElevation
                 sx={{ minHeight: 40 }}
                 onClick={() => setOpenImport(true)}
               >
                 Importar CSV
               </Button>
-              <Button
+              <ActionButton
                 variant="contained"
-                disableElevation
+                startIcon={<DialogIcon />}
                 sx={{ minHeight: 40 }}
                 onClick={handleOpenMassAssignment}
+                loading={buildingMassAssign}
+                disabledHint={
+                  loadingCohortes
+                    ? "Cargando cohortes…"
+                    : "Seleccioná una cohorte específica para asignar institutos."
+                }
                 disabled={
                   buildingMassAssign || !cohorteId || cohorteId === "ALL" || loadingCohortes
                 }
               >
-                {buildingMassAssign ? "Generando..." : "Asignar institutos masivamente"}
-              </Button>
+                Asignar institutos masivamente
+              </ActionButton>
             </Stack>
           )
         }
@@ -349,13 +358,15 @@ export default function InscripcionesPage() {
         maxWidth="lg"
         actions={
           <>
-            <Button
+            <ActionButton
+              loading={savingMassAssign}
+              disabledHint="No hay asignaciones para confirmar."
               onClick={handleConfirmMassAssignment}
               variant="contained"
               disabled={savingMassAssign || massAssignments.length === 0}
             >
-              {savingMassAssign ? "Guardando..." : "Confirmar asignación"}
-            </Button>
+              Confirmar asignación
+            </ActionButton>
           </>
         }
       >

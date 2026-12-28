@@ -1,5 +1,8 @@
 "use client";
 
+import CompactBars from "./CompactBars";
+import { useMediaQuery } from "@mui/material";
+import { chartAnimation, chartTooltip } from "./chartStyles";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Box,
@@ -51,28 +54,28 @@ type CursanteMetricKey =
 const estadoPalette = [
   {
     key: "cohortesInscripcion",
-    label: "Inscripcion",
+    label: "Inscripción",
     valueKey: "cohortesInscripcion",
-    color: "#ed9d13",
+    color: "#de961e",
   },
-  { key: "cohortesActivas", label: "Activas", valueKey: "cohortesActivas", color: "#2e7d32" },
+  { key: "cohortesActivas", label: "Activas", valueKey: "cohortesActivas", color: "#087f61" },
   { key: "cohortesInactivas", label: "Inactivas", valueKey: "cohortesInactivas", color: "#78909c" },
   {
     key: "cohortesFinalizadas",
     label: "Finalizadas",
     valueKey: "cohortesFinalizadas",
-    color: "#1565c0",
+    color: "#2269bc",
   },
   {
     key: "cohortesCanceladas",
     label: "Canceladas",
     valueKey: "cohortesCanceladas",
-    color: "#d32f2f",
+    color: "#bc4257",
   },
 ] as const;
 
 const estadoTooltipLabelMap = {
-  INSCRIPCION: "Inscripcion",
+  INSCRIPCION: "Inscripción",
   ACTIVA: "Activas",
   INACTIVA: "Inactivas",
   FINALIZADA: "Finalizadas",
@@ -84,11 +87,11 @@ const chartMetricOptions: Array<{
   label: string;
   color: string;
 }> = [
-  { value: "cursantesActivos", label: "Activos", color: "#2e7d32" },
+  { value: "cursantesActivos", label: "Activos", color: "#087f61" },
   { value: "cursantes", label: "Totales", color: "#007c8c" },
-  { value: "cursantesBaja", label: "Baja", color: "#d32f2f" },
-  { value: "cursantesFinalizados", label: "Finalizados", color: "#1565c0" },
-  { value: "cursantesAdeudan", label: "Adeudan", color: "#ed9d13" },
+  { value: "cursantesBaja", label: "Baja", color: "#bc4257" },
+  { value: "cursantesFinalizados", label: "Finalizados", color: "#2269bc" },
+  { value: "cursantesAdeudan", label: "Adeudan", color: "#de961e" },
 ];
 
 function formatPostituloLabel(item: DashboardPostituloRow, includeYear: boolean) {
@@ -102,7 +105,9 @@ function formatEstadoDetailLabel(item: DashboardPostituloRow) {
 }
 
 export default function DashboardCharts({ postitulos, resumen }: Props) {
-  const [selectedMetric, setSelectedMetric] = useState<CursanteMetricKey>("cursantesActivos");
+  const [choice, setSelectedMetric] = useState<CursanteMetricKey | null>(null);
+  const selectedMetric = choice ?? (resumen.cursantesActivos ? "cursantesActivos" : "cursantes");
+  const compact = useMediaQuery("(max-width: 639px)");
   const barChartRef = useRef<HTMLCanvasElement | null>(null);
   const donutChartRef = useRef<HTMLCanvasElement | null>(null);
   const barChartInstanceRef = useRef<Chart<"bar"> | null>(null);
@@ -169,7 +174,15 @@ export default function DashboardCharts({ postitulos, resumen }: Props) {
           {
             label: selectedMetricOption.label,
             data: chartRows.map((item) => item.value),
-            backgroundColor: selectedMetricOption.color,
+            backgroundColor: ({ chart }) => {
+              const { ctx, chartArea } = chart;
+              const color = selectedMetricOption.color;
+              if (!chartArea) return color;
+              const gradient = ctx.createLinearGradient(chartArea.left, 0, chartArea.right, 0);
+              gradient.addColorStop(0, color + "ad");
+              gradient.addColorStop(1, color);
+              return gradient;
+            },
             borderRadius: 8,
             borderSkipped: false,
             maxBarThickness: 28,
@@ -179,15 +192,15 @@ export default function DashboardCharts({ postitulos, resumen }: Props) {
       options: {
         indexAxis: "y",
         maintainAspectRatio: false,
+        animation: chartAnimation(),
         responsive: true,
-        animation: {
-          duration: 250,
-        },
+
         plugins: {
           legend: {
             display: false,
           },
           tooltip: {
+            ...chartTooltip,
             callbacks: {
               label: (context) =>
                 `${selectedMetricOption.label}: ${Number(context.raw).toLocaleString("es-AR")}`,
@@ -209,7 +222,12 @@ export default function DashboardCharts({ postitulos, resumen }: Props) {
           },
           y: {
             ticks: {
-              color: "#455a64",
+              color: "#475467",
+              callback: function (value) {
+                const text = this.getLabelForValue(Number(value));
+                const limit = this.chart.width < 360 ? 13 : 23;
+                return text.length > limit ? text.slice(0, limit - 1) + "…" : text;
+              },
               font: {
                 size: 12,
               },
@@ -231,15 +249,20 @@ export default function DashboardCharts({ postitulos, resumen }: Props) {
       barChartInstanceRef.current?.destroy();
       barChartInstanceRef.current = null;
     };
-  }, [chartRows, selectedMetric, selectedMetricOption]);
+  }, [chartRows, selectedMetric, selectedMetricOption, compact]);
 
-  const estadoData = estadoPalette.map((item) => ({
-    label: item.label,
-    color: item.color,
-    value: resumen[item.valueKey],
-  }));
-  const totalEstados = estadoData.reduce((acc, item) => acc + item.value, 0);
-  const nonZeroEstadoData = estadoData.filter((item) => item.value > 0);
+  const nonZeroEstadoData = useMemo(
+    () =>
+      estadoPalette
+        .map((item) => ({
+          label: item.label,
+          color: item.color,
+          value: resumen[item.valueKey],
+        }))
+        .filter((item) => item.value > 0),
+    [resumen]
+  );
+  const totalEstados = nonZeroEstadoData.reduce((acc, item) => acc + item.value, 0);
   const cohortesPorEstado = useMemo(
     () =>
       postitulos.reduce<Record<string, string[]>>((acc, item) => {
@@ -260,20 +283,42 @@ export default function DashboardCharts({ postitulos, resumen }: Props) {
 
     const config: ChartConfiguration<"doughnut"> = {
       type: "doughnut",
+      plugins: [
+        {
+          id: "cohortTotal",
+          afterDatasetsDraw(chart) {
+            const arc = chart.getDatasetMeta(0).data[0];
+            if (!arc) return;
+            const ctx = chart.ctx;
+            ctx.save();
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#1d2939";
+            ctx.font = '700 30px "Inter Variable", sans-serif';
+            ctx.fillText(totalEstados.toLocaleString("es-AR"), arc.x, arc.y, 100);
+            ctx.fillStyle = "#475467";
+            ctx.font = '14px "Inter Variable", sans-serif';
+            ctx.fillText(totalEstados === 1 ? "cohorte" : "cohortes", arc.x, arc.y + 22);
+            ctx.restore();
+          },
+        },
+      ],
       data: {
         labels: nonZeroEstadoData.map((item) => item.label),
         datasets: [
           {
             data: nonZeroEstadoData.map((item) => item.value),
             backgroundColor: nonZeroEstadoData.map((item) => item.color),
-            borderWidth: 0,
+            borderWidth: 2,
+            borderColor: "#fff",
+            borderRadius: 5,
             hoverOffset: 8,
           },
         ],
       },
       options: {
         maintainAspectRatio: false,
-        cutout: "68%",
+        animation: chartAnimation(),
+        cutout: "72%",
         plugins: {
           legend: {
             display: true,
@@ -286,6 +331,7 @@ export default function DashboardCharts({ postitulos, resumen }: Props) {
             },
           },
           tooltip: {
+            ...chartTooltip,
             callbacks: {
               label: (context) => [
                 `${context.label}: ${Number(context.raw).toLocaleString("es-AR")}`,
@@ -303,10 +349,10 @@ export default function DashboardCharts({ postitulos, resumen }: Props) {
       donutChartInstanceRef.current?.destroy();
       donutChartInstanceRef.current = null;
     };
-  }, [cohortesPorEstado, nonZeroEstadoData]);
+  }, [cohortesPorEstado, nonZeroEstadoData, totalEstados]);
 
   return (
-    <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
+    <Stack direction={{ xs: "column", lg: "row" }} spacing={2}>
       <Card sx={{ flex: 1, minWidth: 0 }}>
         <CardContent sx={{ p: 2.5 }}>
           <Stack spacing={2}>
@@ -318,12 +364,13 @@ export default function DashboardCharts({ postitulos, resumen }: Props) {
             >
               <Box>
                 <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                  Cursantes por postitulo
+                  Cursantes por postítulo
                 </Typography>
               </Box>
 
-              <FormControl size="small" sx={{ minWidth: 180 }}>
+              <FormControl size="small" sx={{ minWidth: 135 }}>
                 <Select
+                  inputProps={{ "aria-label": "Estado de cursantes" }}
                   value={selectedMetric}
                   onChange={(event) => setSelectedMetric(event.target.value as CursanteMetricKey)}
                 >
@@ -336,13 +383,21 @@ export default function DashboardCharts({ postitulos, resumen }: Props) {
               </FormControl>
             </Stack>
 
-            {chartRows.length ? (
-              <Box sx={{ height: Math.max(280, chartRows.length * 54) }}>
-                <canvas ref={barChartRef} />
-              </Box>
+            {chartRows.some((row) => row.value > 0) ? (
+              compact ? (
+                <CompactBars rows={chartRows} color={selectedMetricOption.color} />
+              ) : (
+                <Box sx={{ height: Math.max(280, chartRows.length * 54) }}>
+                  <canvas
+                    role="img"
+                    aria-label={chartRows.map((item) => item.label + ": " + item.value).join(", ")}
+                    ref={barChartRef}
+                  />
+                </Box>
+              )
             ) : (
               <Typography color="text.secondary">
-                No hay datos suficientes para el grafico.
+                No hay cursantes para esta selección. Probá con otro estado o período.
               </Typography>
             )}
           </Stack>
@@ -360,28 +415,17 @@ export default function DashboardCharts({ postitulos, resumen }: Props) {
 
             {nonZeroEstadoData.length ? (
               <Box sx={{ position: "relative", width: "100%", maxWidth: 360, height: 360 }}>
-                <canvas ref={donutChartRef} />
-                <Stack
-                  spacing={0}
-                  alignItems="center"
-                  justifyContent="center"
-                  sx={{
-                    position: "absolute",
-                    inset: 0,
-                    pointerEvents: "none",
-                  }}
-                >
-                  <Typography variant="h4" sx={{ fontWeight: 700 }}>
-                    {totalEstados.toLocaleString("es-AR")}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    cohortes
-                  </Typography>
-                </Stack>
+                <canvas
+                  role="img"
+                  aria-label={nonZeroEstadoData
+                    .map((item) => item.label + ": " + item.value)
+                    .join(", ")}
+                  ref={donutChartRef}
+                />
               </Box>
             ) : (
               <Typography color="text.secondary">
-                No hay datos suficientes para el grafico.
+                No hay datos suficientes para el gráfico.
               </Typography>
             )}
           </Stack>

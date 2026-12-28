@@ -1,4 +1,5 @@
 "use client";
+import ActionIconButton from "@/shared/components/ui/ActionIconButton";
 import PageHeader from "@/shared/components/ui/PageHeader";
 import DataTableCard from "@/shared/components/ui/DataTableCard";
 import FilterBar from "@/shared/components/ui/FilterBar";
@@ -18,7 +19,6 @@ import {
   Card,
   CardContent,
   CardHeader,
-  IconButton,
   LinearProgress,
   Menu,
   MenuItem,
@@ -182,9 +182,13 @@ export default function PostitulosPage() {
                 />
               }
               action={
-                <IconButton onClick={(event) => handleMenuOpen(event, postitulo)}>
+                <ActionIconButton
+                  aria-haspopup="menu"
+                  aria-label={"Acciones de " + postitulo.nombre}
+                  onClick={(event) => handleMenuOpen(event, postitulo)}
+                >
                   <MoreVertIcon />
-                </IconButton>
+                </ActionIconButton>
               }
             />
 
@@ -235,7 +239,7 @@ export default function PostitulosPage() {
           setSelectedPostitulo(null);
         }}
         onConfirm={handleConfirmDelete}
-        title="Confirmar eliminacion"
+        title="Confirmar eliminación"
         message="Estas seguro de que queres eliminar el postitulo"
         highlightText={selectedPostitulo?.nombre}
         confirmLabel="Eliminar"

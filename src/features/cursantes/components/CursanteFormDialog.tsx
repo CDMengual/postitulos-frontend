@@ -1,12 +1,14 @@
 "use client";
 
+import FormTextField from "@/shared/components/ui/FormTextField";
+import ActionButton from "@/shared/components/ui/ActionButton";
 import Typography from "@mui/material/Typography";
 import { useFormDraft } from "@/shared/hooks/useFormDraft";
 import DistritoCursante from "@/features/cursantes/components/DistritoCursante";
 import FormDialog from "@/shared/components/ui/FormDialog";
 import DialogIcon from "@mui/icons-material/PersonOutline";
 import { useState } from "react";
-import { Button, TextField, Stack, CircularProgress } from "@mui/material";
+import { Stack } from "@mui/material";
 import { saveCursante } from "@/features/cursantes/api";
 import { Cursante, CursanteFormData } from "@/features/cursantes/model/types";
 import { appToast } from "@/shared/lib/toast";
@@ -88,21 +90,21 @@ export default function CursanteFormDialog({ open, onClose, onSaved, cursante }:
       maxWidth="sm"
       actions={
         <>
-          <Button onClick={handleSubmit} variant="contained" disabled={loading || !isFormValid}>
-            {loading ? (
-              <CircularProgress size={16} color="inherit" />
-            ) : cursante ? (
-              "Guardar cambios"
-            ) : (
-              "Crear cursante"
-            )}
-          </Button>
+          <ActionButton
+            disabledHint="Completá los campos obligatorios de datos personales y contacto."
+            loading={loading}
+            onClick={handleSubmit}
+            variant="contained"
+            disabled={loading || !isFormValid}
+          >
+            {cursante ? "Guardar cambios" : "Crear cursante"}
+          </ActionButton>
         </>
       }
     >
       <Stack spacing={2} mt={1}>
         <Typography variant="subtitle2">Datos personales</Typography>
-        <TextField
+        <FormTextField
           required
           fullWidth
           label="Nombre"
@@ -110,7 +112,7 @@ export default function CursanteFormDialog({ open, onClose, onSaved, cursante }:
           value={form.nombre}
           onChange={handleChange}
         />
-        <TextField
+        <FormTextField
           required
           fullWidth
           label="Apellido"
@@ -118,7 +120,7 @@ export default function CursanteFormDialog({ open, onClose, onSaved, cursante }:
           value={form.apellido}
           onChange={handleChange}
         />
-        <TextField
+        <FormTextField
           required
           fullWidth
           label="DNI"
@@ -126,17 +128,22 @@ export default function CursanteFormDialog({ open, onClose, onSaved, cursante }:
           value={form.dni}
           onChange={handleChange}
         />
-        {open && !cursante && <DistritoCursante value={form.distritoId} onChange={distritoId => setForm(prev => ({ ...prev, distritoId }))} />}
+        {open && !cursante && (
+          <DistritoCursante
+            value={form.distritoId}
+            onChange={(distritoId) => setForm((prev) => ({ ...prev, distritoId }))}
+          />
+        )}
         <Typography variant="subtitle2">Contacto</Typography>
-        <TextField
+        <FormTextField
           required
           fullWidth
-          label="Email"
+          label="Correo electrónico"
           name="email"
           value={form.email}
           onChange={handleChange}
         />
-        <TextField
+        <FormTextField
           required
           fullWidth
           label="Celular"
@@ -144,7 +151,7 @@ export default function CursanteFormDialog({ open, onClose, onSaved, cursante }:
           value={form.celular}
           onChange={handleChange}
         />
-        <TextField
+        <FormTextField
           fullWidth
           label="Título"
           name="titulo"

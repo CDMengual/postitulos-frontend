@@ -1,10 +1,11 @@
 "use client";
+import ActionIconButton from "@/shared/components/ui/ActionIconButton";
 import PersonCell from "@/shared/components/ui/PersonCell";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DataGrid, GridColDef, GridRenderCellParams, GridPaginationModel } from "@mui/x-data-grid";
-import { Box, IconButton, Menu, MenuItem, ListItemIcon, ListItemText } from "@mui/material";
+import { Box, Menu, MenuItem, ListItemIcon, ListItemText } from "@mui/material";
 import {
   MoreVert as MoreVertIcon,
   Delete as DeleteIcon,
@@ -89,13 +90,14 @@ export default function CursantesTable({
       sortable: false,
       width: 100,
       renderCell: (params: GridRenderCellParams<Cursante>) => (
-        <IconButton
+        <ActionIconButton
+          aria-haspopup="menu"
           aria-label="Acciones"
           size="small"
           onClick={(event) => handleMenuOpen(event, params.row)}
         >
           <MoreVertIcon fontSize="small" />
-        </IconButton>
+        </ActionIconButton>
       ),
     },
   ];

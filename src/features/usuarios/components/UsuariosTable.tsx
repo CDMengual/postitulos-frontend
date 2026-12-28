@@ -1,11 +1,12 @@
 "use client";
+import ActionIconButton from "@/shared/components/ui/ActionIconButton";
 import { useUserContext } from "@/shared/components/providers/UserProvider";
 import PersonCell from "@/shared/components/ui/PersonCell";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DataGrid, GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
-import { Box, IconButton, Menu, MenuItem, ListItemIcon, ListItemText } from "@mui/material";
+import { Box, Menu, MenuItem, ListItemIcon, ListItemText } from "@mui/material";
 import {
   MoreVert as MoreVertIcon,
   Delete as DeleteIcon,
@@ -81,14 +82,18 @@ export default function UsuariosTable({ data, loading, onEdit, onDelete }: Props
       headerName: "Instituto",
       flex: 0.8,
       minWidth: 100,
-      valueGetter: (_, row: User) => institutosDe(row).map(i=>i.nombre).join(" · ") || "-",
+      valueGetter: (_, row: User) =>
+        institutosDe(row)
+          .map((i) => i.nombre)
+          .join(" · ") || "-",
     },
     {
       field: "distrito",
       headerName: "Distrito",
       flex: 1,
       minWidth: 120,
-      valueGetter: (_, row: User) => [...new Set(institutosDe(row).map(i=>i.distrito?.nombre))].join(" · ") || "-",
+      valueGetter: (_, row: User) =>
+        [...new Set(institutosDe(row).map((i) => i.distrito?.nombre))].join(" · ") || "-",
     },
     {
       field: "rol",
@@ -104,12 +109,20 @@ export default function UsuariosTable({ data, loading, onEdit, onDelete }: Props
       field: "activo",
       headerName: "Cuenta",
       width: 115,
-      renderCell: ({ row }) => row.activo ? "Activa" : "Inactiva",
+      renderCell: ({ row }) => (row.activo ? "Activa" : "Inactiva"),
     },
     {
-      field: "ultimoAcceso", headerName: "Último ingreso", width: 170,
-      renderCell: ({ row }) => user?.rol === "ADMIN" && row.ultimoAcceso
-        ? new Date(row.ultimoAcceso).toLocaleString("es-AR", {dateStyle:"short",timeStyle:"short", timeZone:"America/Argentina/Buenos_Aires"}) : "—",
+      field: "ultimoAcceso",
+      headerName: "Último ingreso",
+      width: 170,
+      renderCell: ({ row }) =>
+        user?.rol === "ADMIN" && row.ultimoAcceso
+          ? new Date(row.ultimoAcceso).toLocaleString("es-AR", {
+              dateStyle: "short",
+              timeStyle: "short",
+              timeZone: "America/Argentina/Buenos_Aires",
+            })
+          : "—",
     },
     {
       field: "acciones",
@@ -117,13 +130,14 @@ export default function UsuariosTable({ data, loading, onEdit, onDelete }: Props
       sortable: false,
       width: 100,
       renderCell: (params: GridRenderCellParams<User>) => (
-        <IconButton
+        <ActionIconButton
+          aria-haspopup="menu"
           aria-label="Acciones"
           size="small"
           onClick={(event) => handleMenuOpen(event, params.row)}
         >
           <MoreVertIcon fontSize="small" />
-        </IconButton>
+        </ActionIconButton>
       ),
     },
   ];
