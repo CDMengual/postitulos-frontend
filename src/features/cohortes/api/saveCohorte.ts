@@ -2,6 +2,7 @@ import api from "@/shared/api/client";
 
 export interface CohorteFormData {
   anio: number;
+  inscripcionPausada: boolean;
   fechaInicio: string;
   fechaFin: string;
   fechaInicioInscripcion?: string;
@@ -13,9 +14,22 @@ export interface CohorteFormData {
   institutoIds: number[];
 }
 
-export async function saveCohorte(payload: CohorteFormData, cohorteId?: number) {
+export async function saveCohorte(
+  payload: CohorteFormData,
+  cohorteId?: number,
+  original?: CohorteFormData
+) {
   if (cohorteId) {
-    return api.patch(`/cohortes/${cohorteId}`, payload);
+    const changes = original
+      ? Object.fromEntries(
+          Object.entries(payload).filter(
+            ([key, value]) =>
+              JSON.stringify(value) !== JSON.stringify(original[key as keyof CohorteFormData])
+          )
+        )
+      : payload;
+    if (!Object.keys(changes).length) return;
+    return api.patch(`/cohortes/${cohorteId}`, changes);
   }
 
   return api.post("/cohortes", payload);

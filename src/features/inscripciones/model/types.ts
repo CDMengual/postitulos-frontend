@@ -96,7 +96,6 @@ export interface InscripcionesListData {
 
 export type EstadoCohorteFiltro =
   | ""
-  | "INSCRIPCION"
   | "ACTIVA"
   | "INACTIVA"
   | "FINALIZADA"

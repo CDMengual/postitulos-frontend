@@ -12,6 +12,7 @@ import { formatDate } from "@/shared/lib/date";
 import type { CampoFormulario } from "../model/types";
 
 interface Props {
+  motivo?: string | null;
   campos?: CampoFormulario[];
   postitulo?: Partial<Postitulo> | null;
   fechaInicioInscripcion?: string | null;
@@ -49,14 +50,19 @@ function Requirements({ title, items }: { title: string; items: string[] }) {
 }
 
 export default function InscripcionInfo({
+  motivo,
   postitulo,
   campos,
   fechaInicioInscripcion,
   fechaFinInscripcion,
 }: Props) {
-  const personalizadas = campos?.some(c => c.id === "dni" && c.reglas === "formulario");
-  const excluyentes = personalizadas ? (campos??[]).filter(c=>c.excluyente).map(c=>c.label) : postitulo?.requisitos?.excluyentes ?? [];
-  const prioritarios = personalizadas ? (campos??[]).filter(c=>c.prioritario).flatMap(c=>c.options??[]) : postitulo?.requisitos?.prioritarios ?? [];
+  const personalizadas = campos?.some((c) => c.id === "dni" && c.reglas === "formulario");
+  const excluyentes = personalizadas
+    ? (campos ?? []).filter((c) => c.excluyente).map((c) => c.label)
+    : (postitulo?.requisitos?.excluyentes ?? []);
+  const prioritarios = personalizadas
+    ? (campos ?? []).filter((c) => c.prioritario).flatMap((c) => c.options ?? [])
+    : (postitulo?.requisitos?.prioritarios ?? []);
   const date = (value: string) => formatDate(value, "short", { timeZone: "UTC" });
   const periodo =
     fechaInicioInscripcion && fechaFinInscripcion
@@ -73,10 +79,12 @@ export default function InscripcionInfo({
       <Stack spacing={{ xs: 3, sm: 4 }} divider={<Divider />}>
         <Box component="header">
           <Typography component="h2" variant="h5" fontWeight={700} color="text.primary" mb={1}>
-            Preinscripción
+            {motivo ? "Información y requisitos" : "Preinscripción"}
           </Typography>
           <Typography color="text.secondary" sx={{ lineHeight: 1.8 }}>
-            Leé la información del postítulo y los requisitos antes de completar tu postulación.
+            {motivo
+              ? "Inscripción · " + motivo
+              : "Leé la información del postítulo y los requisitos antes de completar tu postulación."}
           </Typography>
         </Box>
 
@@ -159,14 +167,16 @@ export default function InscripcionInfo({
           </Section>
         )}
 
-        <Section title="Importante">
-          <Typography sx={{ lineHeight: 1.8 }}>
-            Completar este formulario no garantiza la vacante. Una vez procesada la información, se
-            te asignará un ISFD/ISFDyT sede y nos comunicaremos a través del correo electrónico
-            registrado. Para completar la inscripción, deberás enviar la documentación requerida a
-            la sede correspondiente, donde será validada.
-          </Typography>
-        </Section>
+        {!motivo && (
+          <Section title="Importante">
+            <Typography sx={{ lineHeight: 1.8 }}>
+              Completar este formulario no garantiza la vacante. Una vez procesada la información,
+              se te asignará un ISFD/ISFDyT sede y nos comunicaremos a través del correo electrónico
+              registrado. Para completar la inscripción, deberás enviar la documentación requerida a
+              la sede correspondiente, donde será validada.
+            </Typography>
+          </Section>
+        )}
       </Stack>
     </Paper>
   );

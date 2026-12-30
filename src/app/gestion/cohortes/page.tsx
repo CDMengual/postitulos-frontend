@@ -16,7 +16,6 @@ import { getEstadoCohorteMeta } from "@/constants/pillColor";
 import { Cohorte, CohorteFormDialog, CohortesTable, useCohortes } from "@/features/cohortes";
 
 const ESTADO_COHORTE_FILTER_OPTIONS = [
-  "INSCRIPCION",
   "ACTIVA",
   "INACTIVA",
   "FINALIZADA",
@@ -27,7 +26,7 @@ export default function CohortesPage() {
   const [selected, setSelected] = useState<Cohorte | null>(null);
   const [openForm, setOpenForm] = useState(false);
   const [openConfirm, setOpenConfirm] = useState(false);
-  const [estadoFilter, setEstadoFilter] = useState("DEFAULT");
+  const [estadoFilter, setEstadoFilter] = useState("ALL");
   const { cohortes, loading, refresh, removeCohorte } = useCohortes({ estado: estadoFilter });
 
   const handleCreate = () => {
@@ -118,8 +117,8 @@ export default function CohortesPage() {
         empty={
           !loading &&
           filtered.length === 0 && {
-            title: "No hay cohortes en inscripción ni activas",
-            filtered: !!search || estadoFilter !== "DEFAULT",
+            title: "No hay cohortes",
+            filtered: !!search || estadoFilter !== "ALL",
             action: { label: "Crear cohorte", onClick: handleCreate },
           }
         }
@@ -133,10 +132,10 @@ export default function CohortesPage() {
                   : `${filtered.length} cohortes`
             }
             onReset={
-              search || estadoFilter !== "DEFAULT"
+              search || estadoFilter !== "ALL"
                 ? () => {
                     setSearch("");
-                    setEstadoFilter("DEFAULT");
+                    setEstadoFilter("ALL");
                   }
                 : undefined
             }
@@ -154,7 +153,6 @@ export default function CohortesPage() {
                 value={estadoFilter}
                 onChange={(event) => setEstadoFilter(event.target.value)}
               >
-                <MenuItem value="DEFAULT">En inscripción y activas</MenuItem>
                 <MenuItem value="ALL">Todos</MenuItem>
                 {estadoOptions.map((estado) => (
                   <MenuItem key={estado} value={estado}>

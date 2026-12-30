@@ -11,6 +11,6 @@ interface ListDistritosResponse {
 }
 
 export async function listDistritos(): Promise<Distrito[]> {
-  const response = await api.get<ListDistritosResponse>("/distritos");
+  const response = await api.get<ListDistritosResponse>("/public/distritos");
   return response.data.data;
 }

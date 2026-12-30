@@ -80,7 +80,6 @@ export const estadoCohorteMeta: Record<
   { label: string; color: ChipProps["color"] | string }
 > = {
   ACTIVA: { label: "Activa", color: "success" },
-  INSCRIPCION: { label: "Inscripción", color: "warning" },
   INACTIVA: { label: "Inactiva", color: "default" },
   CANCELADA: { label: "Cancelada", color: "error" },
   FINALIZADA: { label: "Finalizada", color: "info" },

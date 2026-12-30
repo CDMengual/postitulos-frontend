@@ -45,7 +45,7 @@ import {
 
 import type { EstadoCohorteFiltro } from "@/features/inscripciones/model/types";
 
-const ESTADOS_COHORTE = ["INSCRIPCION", "ACTIVA", "INACTIVA", "FINALIZADA", "CANCELADA"] as const;
+const ESTADOS_COHORTE = ["ACTIVA", "INACTIVA", "FINALIZADA", "CANCELADA"] as const;
 
 export default function InscripcionesPage() {
   const { user } = useUserContext();

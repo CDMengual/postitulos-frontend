@@ -3,7 +3,7 @@
 import ActionIconButton from "@/shared/components/ui/ActionIconButton";
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { Box, Menu, MenuItem, ListItemIcon, ListItemText } from "@mui/material";
+import { Box, Chip, Menu, MenuItem, ListItemIcon, ListItemText } from "@mui/material";
 import {
   MoreVert as MoreVertIcon,
   Delete as DeleteIcon,
@@ -80,14 +80,36 @@ export default function CohortesTable({ data, loading, onEdit, onDelete, onEstad
         valueGetter: (_, row) => (row.fechaInicio ? row.fechaInicio.slice(0, 10) : "-"),
       },
       {
+        field: "estadoInscripcion",
+        headerName: "Inscripción",
+        width: 168,
+        renderCell: ({ row }) =>
+          row.estado === "ACTIVA" && row.estadoInscripcion ? (
+            <Chip
+              size="small"
+              variant="outlined"
+              label={row.estadoInscripcion}
+              color={
+                row.estadoInscripcion === "Abierta"
+                  ? "success"
+                  : ["Cerrada", "Cupos agotados"].includes(row.estadoInscripcion)
+                    ? "default"
+                    : "warning"
+              }
+            />
+          ) : (
+            "—"
+          ),
+      },
+      {
         field: "estado",
         headerName: "Estado",
         width: 180,
         renderCell: ({ row }) => {
           const options = [
             { label: "Inactiva", value: "INACTIVA", color: "default" },
-            { label: "En inscripción", value: "INSCRIPCION", color: "warning" },
             { label: "Activa", value: "ACTIVA", color: "success" },
+            { label: "Cancelada", value: "CANCELADA", color: "error" },
             { label: "Finalizada", value: "FINALIZADA", color: "info" },
           ];
           return (

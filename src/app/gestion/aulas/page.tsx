@@ -16,7 +16,6 @@ import { appToast } from "@/shared/lib/toast";
 import { Aula, AulaFormDialog, AulasTable, useAulas } from "@/features/aulas";
 
 const ESTADO_COHORTE_FILTER_OPTIONS = [
-  "INSCRIPCION",
   "ACTIVA",
   "FINALIZADA",
   "INACTIVA",

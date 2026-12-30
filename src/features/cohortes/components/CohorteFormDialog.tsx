@@ -5,7 +5,17 @@ import Typography from "@mui/material/Typography";
 import { useFormDraft } from "@/shared/hooks/useFormDraft";
 import FormDialog from "@/shared/components/ui/FormDialog";
 import DialogIcon from "@mui/icons-material/EventOutlined";
-import { Button, Stack, TextField, MenuItem, Autocomplete, Checkbox } from "@mui/material";
+import {
+  Button,
+  Stack,
+  TextField,
+  MenuItem,
+  Autocomplete,
+  Checkbox,
+  Box,
+  FormControlLabel,
+  Switch,
+} from "@mui/material";
 import { useEffect, useState } from "react";
 import {
   getCohorteFormDependencies,
@@ -25,6 +35,7 @@ interface Props {
 }
 
 const getInitialForm = (): CohorteFormData => ({
+  inscripcionPausada: false,
   anio: new Date().getFullYear(),
   fechaInicio: "",
   fechaFin: "",
@@ -43,6 +54,7 @@ export default function CohorteFormDialog({ open, onClose, onSaved, cohorte }: P
   const [institutos, setInstitutos] = useState<Instituto[]>([]);
   const original: CohorteFormData = cohorte
     ? {
+        inscripcionPausada: cohorte.inscripcionPausada ?? false,
         anio: cohorte.anio || new Date().getFullYear(),
         fechaInicio: cohorte.fechaInicio?.slice(0, 10) || "",
         fechaFin: cohorte.fechaFin?.slice(0, 10) || "",
@@ -51,7 +63,7 @@ export default function CohorteFormDialog({ open, onClose, onSaved, cohorte }: P
         postituloId: cohorte.postitulo?.id || "",
         formularioId: cohorte.formulario?.id || "",
         cupos: cohorte.cupos || "",
-        cuposListaEspera: cohorte.cuposListaEspera || "",
+        cuposListaEspera: cohorte.cuposListaEspera ?? "",
         institutoIds: cohorte.institutos?.map((instituto) => instituto.id) || [],
       }
     : getInitialForm();
@@ -82,7 +94,7 @@ export default function CohorteFormDialog({ open, onClose, onSaved, cohorte }: P
     try {
       setLoading(true);
 
-      await saveCohorte(form, cohorte?.id);
+      await saveCohorte(form, cohorte?.id, original);
 
       appToast.success(cohorte ? "Cohorte actualizada" : "Cohorte creada");
       onSaved();
@@ -107,7 +119,12 @@ export default function CohorteFormDialog({ open, onClose, onSaved, cohorte }: P
       maxWidth="sm"
       actions={
         <>
-          <Button loading={loading} onClick={handleSubmit} variant="contained" disabled={loading}>
+          <Button
+            loading={loading}
+            onClick={handleSubmit}
+            variant="contained"
+            disabled={loading || (!!cohorte && !dirty)}
+          >
             {cohorte ? "Guardar cambios" : "Crear cohorte"}
           </Button>
         </>
@@ -228,6 +245,24 @@ export default function CohorteFormDialog({ open, onClose, onSaved, cohorte }: P
             fullWidth
           />
         </Stack>
+        <Box>
+          <FormControlLabel
+            control={
+              <Switch
+                checked={form.inscripcionPausada}
+                onChange={(_, checked) =>
+                  setForm((prev) => ({ ...prev, inscripcionPausada: checked }))
+                }
+              />
+            }
+            label="Pausar inscripciones"
+          />
+          <Typography variant="body2" color="text.secondary">
+            {form.inscripcionPausada
+              ? "La cohorte activa sigue publicada, pero no recibe solicitudes."
+              : "La cohorte activa recibe solicitudes según las fechas y los cupos. Dejá una fecha vacía para omitir ese límite."}
+          </Typography>
+        </Box>
 
         <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
           <TextField

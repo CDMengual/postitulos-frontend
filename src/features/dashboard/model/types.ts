@@ -3,7 +3,6 @@ import { UserRole } from "@/features/usuarios/model/types";
 export type DashboardScope = "global" | "user";
 
 export type DashboardCohorteEstado =
-  | "INSCRIPCION"
   | "ACTIVA"
   | "INACTIVA"
   | "FINALIZADA"

@@ -1,17 +1,17 @@
 "use client";
 
-import type { Formulario } from "@/features/formularios/model/types";
 import type { CohortePublica } from "@/features/cohortes/model/types";
 import InscripcionInfo from "../InscripcionInfo";
 
 interface Props {
-  formulario: Formulario;
+  motivo: string | null;
   cohorte: CohortePublica;
 }
 
-export default function FormularioInfo({ cohorte }: Props) {
+export default function FormularioInfo({ cohorte, motivo }: Props) {
   return (
     <InscripcionInfo
+      motivo={motivo}
       campos={cohorte.formulario?.campos}
       postitulo={cohorte.postitulo}
       fechaInicioInscripcion={cohorte.fechaInicioInscripcion}

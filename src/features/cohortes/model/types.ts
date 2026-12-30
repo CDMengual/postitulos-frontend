@@ -10,6 +10,8 @@ export interface Cohorte {
   fechaInicioInscripcion?: string;
   fechaFinInscripcion?: string;
   estado: string;
+  inscripcionPausada?: boolean;
+  estadoInscripcion?: string;
   cantidadAulas?: number;
   cantidadInscriptos?: number;
   cupos?: number;
@@ -46,6 +48,7 @@ export interface CohortePublica {
   inscriptosEspera: number;
   cuposDisponibles: number;
   cuposEsperaDisponibles: number;
+  estadoInscripcion?: string;
   inscripcionHabilitada: boolean;
   enPeriodoInscripcion: boolean;
   fueraDePeriodoInscripcion: boolean;

@@ -52,12 +52,6 @@ type CursanteMetricKey =
   | "cursantesAdeudan";
 
 const estadoPalette = [
-  {
-    key: "cohortesInscripcion",
-    label: "Inscripción",
-    valueKey: "cohortesInscripcion",
-    color: "#de961e",
-  },
   { key: "cohortesActivas", label: "Activas", valueKey: "cohortesActivas", color: "#087f61" },
   { key: "cohortesInactivas", label: "Inactivas", valueKey: "cohortesInactivas", color: "#78909c" },
   {
@@ -75,7 +69,6 @@ const estadoPalette = [
 ] as const;
 
 const estadoTooltipLabelMap = {
-  INSCRIPCION: "Inscripción",
   ACTIVA: "Activas",
   INACTIVA: "Inactivas",
   FINALIZADA: "Finalizadas",
